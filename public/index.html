@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foyer | Events worth walking into</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/global.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#/" aria-label="Foyer home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9a3 3 0 0 0 3-3h20a3 3 0 0 0 3 3v4a3 3 0 0 0 0 6v4a3 3 0 0 0-3 3H6a3 3 0 0 0-3-3v-4a3 3 0 0 0 0-6z" fill="#FF5A3C"/><path d="M12 13h10M12 19h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+      Foyer
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#/" data-page="home">Home</a>
+      <a href="#/explore" data-page="explore">Explore</a>
+      <a href="#/upcoming" data-page="upcoming">Upcoming</a>
+      <a href="#/categories" data-page="categories">Categories</a>
+      <a href="#/about" data-page="about">About</a>
+      <a href="#/faq" data-page="faq">FAQ</a>
+      <a href="#/contact" data-page="contact">Contact</a>
+    </nav>
+    <div class="nav-right">
+      <button class="btn ghost sm theme-btn" id="theme" data-act="theme" aria-label="Switch colour theme">Dark mode</button>
+      <div class="auth-links" id="auth"></div>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer>
+  <div class="foot">
+    <div>
+      <p><b style="color:var(--ink)">Foyer</b> Events Pvt. Ltd.</p>
+      <p>Plans worth leaving the house for.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="#/legal">Privacy</a>
+      <a href="#/legal">Terms</a>
+      <a href="#/faq">FAQ</a>
+      <a href="#/contact">Contact</a>
+    </nav>
+    <p>&copy; 2026 Foyer. Demo prototype.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
