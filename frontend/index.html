@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foyer | Events worth walking into</title>
+<meta name="claude:search" content="Foyer is a clickable user-side prototype for an online event booking platform. It covers browsing and filtering events, event details, ticket quantity selection, a demo checkout with coupons, QR booking confirmations, a ticket wallet, sign-in and sign-up with password or one-time code, email verification, password reset, two-step verification, and FAQ and contact pages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1B1733; --paper:#F7F2E8; --card:#FFFDF8; --coral:#FF5A3C; --teal:#0F766E;
+  --muted:#6B6880; --line:#E6DFD0; --radius:16px;
+  --display:'Fraunces', Georgia, serif; --body:'Manrope', system-ui, sans-serif;
+}
+:root[data-theme=light]{ --ink:#1B1733; --paper:#F7F2E8; --card:#FFFDF8; --muted:#6B6880; --line:#E6DFD0; }
+:root[data-theme=dark]{ --ink:#F3EFE6; --paper:#12101F; --card:#1C1930; --muted:#A7A3BD; --line:#2E2A4A; }
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){ --ink:#F3EFE6; --paper:#12101F; --card:#1C1930; --muted:#A7A3BD; --line:#2E2A4A; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--body);min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;font-weight:800}
+h1{font-size:clamp(2rem,4.5vw,3.4rem);letter-spacing:-.02em}
+h2{font-size:1.6rem}
+p{margin:0 0 1em}
+.muted{color:var(--muted)}
+.meta{font-size:.85rem;font-weight:700;color:var(--teal);margin:0 0 .3em}
+:focus-visible{outline:3px solid var(--gold,#F2B441);outline-offset:3px;border-radius:6px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
+label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.92rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--coral);color:#fff;border:0;padding:12px 22px;border-radius:999px;font:700 1rem var(--body);text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 8px 20px -10px var(--coral)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 24px -10px var(--coral)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.sm{padding:8px 14px;font-size:.9rem}
+.btn.wide{width:100%}
+.linkbtn{background:none;border:0;color:var(--teal);font:700 .95rem var(--body);cursor:pointer;padding:0}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.gap{margin-top:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.err{color:#D92D20;font-weight:700;min-height:1.2em;margin:0}
+.fine{font-size:.82rem;color:var(--muted);margin-top:12px}
+
+/* Header and footer */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 1.5rem var(--display);letter-spacing:-.02em}
+.nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.nav a{text-decoration:none;font-weight:600;color:var(--muted);transition:color .2s}
+.nav a:hover,.nav a.on{color:var(--ink)}
+.nav-right{display:flex;align-items:center;gap:14px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:800;text-decoration:none}
+main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:40px 22px 60px}
+footer{border-top:1px solid var(--line);background:var(--card)}
+.foot{max-width:1180px;margin:auto;padding:34px 22px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.foot nav{display:flex;gap:18px;flex-wrap:wrap}
+.foot a{text-decoration:none;color:var(--muted)}
+.foot p{color:var(--muted);font-size:.9rem;margin:0}
+
+/* Home */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center;padding:20px 0 40px}
+.lead{font-size:1.15rem;color:var(--muted);max-width:52ch}
+.search{display:flex;gap:10px;margin-top:24px;max-width:560px}
+.search input{flex:1}
+.stub{background:var(--card);border:2px dashed var(--line);border-radius:22px;padding:28px;transform:rotate(2deg);box-shadow:0 30px 50px -30px var(--ink);position:relative}
+.stub-head{font-weight:800;color:var(--coral);margin-bottom:6px}
+.stub h3{margin-bottom:4px}
+.stub p{margin:0;color:var(--muted)}
+.stub .qr{margin-top:18px}
+.section{margin-top:64px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.sec-head a{color:var(--teal);font-weight:700;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;text-decoration:none;transition:transform .2s,box-shadow .2s;display:block}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 30px -20px var(--ink)}
+.card-body{padding:18px}
+.card h3{font-size:1.2rem;margin:.1em 0 .4em}
+.cover{height:170px;background:linear-gradient(135deg,var(--c),var(--coral));display:grid;place-items:center}
+.cover span{font-size:56px;filter:drop-shadow(0 6px 10px rgb(0 0 0 / .25))}
+.cover.big{height:360px;border-radius:var(--radius)}
+.cover.sm{height:80px;width:80px;flex:0 0 80px;border-radius:14px}
+.cover.sm span{font-size:32px}
+.pill{font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal)}
+.pill.hot{background:color-mix(in srgb,var(--coral) 16%,transparent);color:var(--coral)}
+.chips{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.chip{padding:12px 20px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);text-decoration:none;font-weight:700;transition:border-color .2s,background .2s}
+.chip:hover{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,var(--card))}
+.band{margin-top:72px;background:var(--ink);color:var(--paper);border-radius:24px;padding:44px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.band h2{color:var(--paper)}
+.band p{opacity:.8;max-width:50ch}
+.band .btn{margin-top:12px}
+
+/* Explore and detail */
+.page-head{margin-bottom:28px}
+.controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;margin-bottom:8px}
+.detail{display:grid;grid-template-columns:1.1fr 1fr;gap:44px;align-items:start}
+.facts{list-style:none;padding:0;margin:20px 0}
+.facts li{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts b{width:110px;color:var(--muted);font-weight:700}
+.desc{font-size:1.05rem;margin:22px 0}
+.buy{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.stepper{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:4px;background:var(--card)}
+.stepper button{width:40px;height:40px;border-radius:50%;border:0;background:var(--paper);color:var(--ink);font:800 1.2rem var(--body);cursor:pointer}
+.stepper output{min-width:34px;text-align:center;font-weight:800}
+
+/* Checkout and forms */
+.checkout{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:start}
+.form{display:flex;flex-direction:column;gap:16px}
+.form h2{margin-bottom:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.summary h3{margin-bottom:4px}
+.line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.line.total{border:0;font-size:1.2rem}
+.auth{max-width:440px;margin:0 auto}
+.narrow{max-width:520px}
+.faq{display:grid;gap:12px;max-width:760px}
+.faq details{padding:18px 22px}
+.faq summary{cursor:pointer;font-weight:800;font-family:var(--display);font-size:1.1rem}
+.faq p{margin:12px 0 0;color:var(--muted)}
+.prose{max-width:70ch}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+
+/* Confirm, tickets, QR */
+.confirm{max-width:680px;margin:0 auto;text-align:center}
+.ticket{display:flex;align-items:center;justify-content:space-between;gap:24px;text-align:left;margin-top:24px;padding:24px;border:2px dashed var(--line);border-radius:var(--radius);flex-wrap:wrap}
+.ticket-info p{margin:0 0 4px}
+.qr{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;width:150px;aspect-ratio:1;background:#fff;padding:10px;border-radius:10px}
+.qr i{display:block;background:#fff}
+.qr i.on{background:#1B1733}
+.list{display:grid;gap:16px}
+.row-item{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.row-item .grow{flex:1;min-width:200px}
+.row-item .grow p{margin:0 0 6px}
+.actions{display:flex;gap:10px}
+.status{font-size:.82rem;font-weight:800;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal)}
+.status.off{background:color-mix(in srgb,#D92D20 12%,transparent);color:#D92D20}
+.empty{text-align:center;padding:60px 20px;border:2px dashed var(--line);border-radius:var(--radius)}
+.empty p{color:var(--muted)}
+.notfound{text-align:center;padding:60px 0}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat b{display:block;font:800 1.8rem var(--display)}
+.stat span{color:var(--muted);font-size:.9rem}
+.stack{display:grid;gap:10px}
+.stack a{color:var(--teal);font-weight:700;text-decoration:none}
+.notes{padding-left:18px;color:var(--muted);margin:0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:.85rem}
+.cat-tile{padding:0}
+.cat-tile .card-body{padding:26px}
+.reviews{margin-top:36px}
+.review{padding:14px 0;border-bottom:1px solid var(--line)}
+.review p{margin:6px 0 0}
+.stars{color:#F2B441;letter-spacing:2px}
+.review-form{margin-top:20px}
+@media (max-width:860px){.stats{grid-template-columns:1fr 1fr}}
+
+.theme-btn{white-space:nowrap}
+
+
+/* Auth */
+.auth-wrap{max-width:480px;margin:0 auto}
+.auth-card{padding:34px 30px}
+.auth-card h1{font-size:2rem;margin-bottom:.25em}
+.auth-card .form{margin-top:18px}
+.tabs{display:flex;gap:4px;background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:4px;margin-top:20px}
+.tabs a{flex:1;text-align:center;padding:9px 12px;border-radius:999px;text-decoration:none;font-weight:700;font-size:.92rem;color:var(--muted)}
+.tabs a[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.pw{display:block;position:relative}
+.pw input{padding-right:70px}
+.showpw{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--teal);font:700 .85rem var(--body);cursor:pointer;padding:8px 10px;border-radius:8px}
+.check{flex-direction:row;align-items:flex-start;gap:10px;font-weight:600;font-size:.92rem;cursor:pointer}
+.check input{width:auto;padding:0;margin:4px 0 0;accent-color:var(--teal)}
+.strength{display:flex;gap:6px}
+.strength i{flex:1;height:5px;border-radius:4px;background:var(--line);transition:background .2s}
+.strength i.on{background:var(--teal)}
+.strength-label{font-size:.8rem;color:var(--muted);font-weight:600;margin-top:-2px}
+.opt{font-weight:600}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.85rem;margin:22px 0 16px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.social{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.social .btn{width:100%;box-shadow:none}
+.auth-foot{margin:18px 0 0;text-align:center;color:var(--muted);font-size:.92rem}
+.tlink{color:var(--teal);font-weight:700;text-decoration:none;font-size:.92rem}
+.hint{margin:18px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--gold,#F2B441) 18%,transparent);font-size:.88rem}
+.otp{display:flex;gap:10px;justify-content:center;margin:20px 0 4px}
+.otp input{width:50px;height:58px;padding:0;text-align:center;font:800 1.6rem var(--display)}
+.linkbtn:disabled{color:var(--muted);cursor:not-allowed}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:14px}
+.toggle-row p{margin:2px 0 0}
+.sub{font-family:var(--display);font-size:1.3rem;margin:0 0 .6em}
+.sec{border-top:1px solid var(--line);margin-top:22px;padding-top:22px}
+.sec-block{margin-top:24px}
+.btn.danger{background:#D92D20;box-shadow:none}
+@media (max-width:520px){.auth-card{padding:26px 20px}.social{grid-template-columns:1fr}}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--ink);color:var(--paper);padding:14px 22px;border-radius:14px;font-weight:700;box-shadow:0 18px 40px -16px var(--ink);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:50;max-width:90vw}
+.toast.show{transform:translate(-50%,0)}
+
+@media (max-width:860px){
+  .hero,.detail,.checkout,.two-col{grid-template-columns:1fr}
+  .controls{grid-template-columns:1fr 1fr}
+  .stub{transform:none}
+}
+@media (max-width:520px){
+  .controls{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .search{flex-direction:column}
+  .band{padding:28px}
+  .row-item{align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#/" aria-label="Foyer home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9a3 3 0 0 0 3-3h20a3 3 0 0 0 3 3v4a3 3 0 0 0 0 6v4a3 3 0 0 0-3 3H6a3 3 0 0 0-3-3v-4a3 3 0 0 0 0-6z" fill="#FF5A3C"/><path d="M12 13h10M12 19h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+      Foyer
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#/" data-page="home">Home</a>
+      <a href="#/explore" data-page="explore">Explore</a>
+      <a href="#/upcoming" data-page="upcoming">Upcoming</a>
+      <a href="#/categories" data-page="categories">Categories</a>
+      <a href="#/about" data-page="about">About</a>
+      <a href="#/faq" data-page="faq">FAQ</a>
+      <a href="#/contact" data-page="contact">Contact</a>
+    </nav>
+    <div class="nav-right">
+      <button class="btn ghost sm" id="theme" data-act="theme" aria-label="Switch colour theme">Dark mode</button>
+      <div id="auth" style="display:flex;align-items:center;gap:14px"></div>
+    </div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<footer>
+  <div class="foot">
+    <div>
+      <p><b style="color:var(--ink)">Foyer</b> Events Pvt. Ltd.</p>
+      <p>Plans worth leaving the house for.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="#/legal">Privacy</a>
+      <a href="#/legal">Terms</a>
+      <a href="#/faq">FAQ</a>
+      <a href="#/contact">Contact</a>
+    </nav>
+    <p>&copy; 2026 Foyer. Demo prototype.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n === 0 ? 'Free' : '₹' + n.toLocaleString('en-IN');
+const fdate = d => new Date(d + 'T00:00').toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+const CATS = ['Music','Business','Culture','Food','Film','Sports'];
+
+const EVENTS = [
+  {id:1, emoji:'🎷', title:'Monsoon Jazz Nights', cat:'Music', city:'Ahmedabad', venue:'Riverfront Amphitheatre', date:'2027-01-14', time:'19:00', price:799, seats:120, feat:true, hue:'#0F766E', desc:'Live jazz fusion under open sky, with a riverside food lineup and a late set for early risers.'},
+  {id:2, emoji:'💡', title:'Startup Pitch Arena', cat:'Business', city:'Gandhinagar', venue:'Innovation Hall, GIFT City', date:'2027-01-22', time:'10:00', price:0, seats:200, feat:true, hue:'#1B1733', desc:'Ten early-stage founders pitch to a live panel of investors. Free entry, but you still book a seat.'},
+  {id:3, emoji:'🪔', title:'Garba Fusion Night', cat:'Culture', city:'Ahmedabad', venue:'Old City Ground', date:'2027-02-05', time:'20:00', price:499, seats:14, feat:true, hue:'#B45309', desc:'Traditional garba with a modern beat, sunset dance workshops and a live dhol section.'},
+  {id:4, emoji:'🍢', title:'Street Food Sunday', cat:'Food', city:'Surat', venue:'Dumas Road Market Lane', date:'2027-02-07', time:'12:00', price:299, seats:85, feat:false, hue:'#C2410C', desc:'Forty stalls, one lane, and a tasting card that gets you a bite from every stall.'},
+  {id:5, emoji:'🎬', title:'Indie Film Weekend', cat:'Film', city:'Vadodara', venue:'Sayaji Cinema Hall', date:'2027-02-13', time:'16:30', price:350, seats:60, feat:false, hue:'#4C1D95', desc:'Six independent short and feature films, each followed by a filmmaker Q&A.'},
+  {id:6, emoji:'🏃', title:'Night Run for Good', cat:'Sports', city:'Ahmedabad', venue:'Kankaria Lake Loop', date:'2027-01-31', time:'21:00', price:0, seats:300, feat:false, hue:'#065F46', desc:'A five-kilometre community run after dark. Donations fund a neighbourhood sports school.'}
+];
+
+const QA = [
+  ['How do I get my ticket?', 'Once payment clears, your ticket appears under My tickets with a QR code. Show it at the entrance.'],
+  ['Can I cancel a booking?', 'Yes. Open My tickets and select Cancel. Refund timelines depend on the organiser. This prototype only simulates it.'],
+  ['Are free events really free?', 'Yes. You still reserve a seat so organisers can plan capacity.'],
+  ['Do you store my card details?', 'This prototype does not store or charge any card. A live version would use a certified payment provider.'],
+  ['Can I use a coupon?', 'Yes. Enter a valid code at checkout. Try FOYER10 for 10 percent off.']
+];
+
+// Storage with in-memory fallback
+const mem = {};
+const save = (k, v) => { try { localStorage.setItem('foyer:' + k, JSON.stringify(v)); } catch (_) { mem[k] = v; } };
+const load = (k, d) => { try { const v = localStorage.getItem('foyer:' + k); return v ? JSON.parse(v) : d; } catch (_) { return mem[k] ?? d; } };
+
+let user = load('user', null);
+let bookings = load('bookings', []);
+let favs = load('favs', []);
+let reminders = load('reminders', []);
+let reviews = load('reviews', {});
+let curEvent = null, qtyCount = 1, returnTo = null;
+
+// ---------- Authentication (prototype) ----------
+// Demo only. Passwords use a simple in-browser hash. A real product needs server-side
+// accounts (bcrypt or argon2), HTTPS, rate limiting, and real SMS and email providers.
+const hashPw = (pw, salt) => {
+  let h = 2166136261;
+  const s = salt + ':' + pw;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16);
+};
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const normEmail = s => s.trim().toLowerCase();
+const isEmail = s => EMAIL_RE.test(s.trim());
+const normPhone = s => { const d = s.replace(/[\s()-]/g, ''); return d.startsWith('+') ? d : d.length === 10 ? '+91' + d : d; };
+const isPhone = s => /^\+\d{10,15}$/.test(normPhone(s));
+const maskEmail = e => e.replace(/^(.{1,2})[^@]*(@.*)$/, '$1•••$2');
+const maskPhone = p => '•••• •••' + p.slice(-4);
+const pwOk = pw => pw.length >= 8 && /[A-Za-z]/.test(pw) && /\d/.test(pw);
+const strengthOf = pw => {
+  if (!pw) return { score: 0, label: '' };
+  if (pw.length < 8) return { score: 1, label: 'Too short' };
+  let s = 1;
+  if (pw.length >= 12) s++;
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++;
+  if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) s++;
+  s = Math.min(4, s);
+  return { score: s, label: ['Weak', 'Fair', 'Good', 'Strong'][s - 1] };
+};
+
+const accounts = load('accounts', null) || [{
+  name: 'Demo Member', email: 'demo@foyer.in', phone: '+919876543210', salt: 'f0y3r',
+  pw: hashPw('Password1', 'f0y3r'), verified: true, twoFA: false, fails: 0, lockUntil: 0
+}];
+const saveAccounts = () => save('accounts', accounts);
+const findAccount = id => {
+  if (!id) return null;
+  const k = isEmail(id) ? normEmail(id) : normPhone(id);
+  return accounts.find(a => a.email === k || a.phone === k) || null;
+};
+let remember = true, otp = null, resetFor = null, resendAt = 0;
+const persistUser = () => save('user', remember ? user : null);
+const me = () => findAccount(user && (user.email || user.phone));
+if (user && !me()) { user = null; save('user', null); }
+
+const newCode = () => String(100000 + Math.floor(Math.random() * 900000));
+function sendOtp(purpose, channel, target, carry = {}) {
+  otp = { code: newCode(), purpose, channel, target, carry, expires: Date.now() + 5 * 60000, attempts: 0 };
+  resendAt = Date.now() + 30000;
+}
+
+function signIn(acc, keep, msg, dest) {
+  remember = keep;
+  user = { name: acc.name, email: acc.email, phone: acc.phone || '' };
+  acc.fails = 0;
+  saveAccounts(); persistUser();
+  otp = null;
+  header();
+  toast(msg);
+  location.hash = returnTo || dest;
+  returnTo = null;
+}
+
+setInterval(() => {
+  const t = $('#timer'), btn = $('#resend');
+  if (!t || !btn) return;
+  const secs = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
+  t.textContent = secs ? 'Resend code in ' + secs + 's' : '';
+  btn.disabled = secs > 0;
+}, 500);
+
+const pwField = (name, label, ph, meter = false, ac = 'new-password') => `
+<label>${label}
+  <span class="pw"><input name="${name}" type="password" placeholder="${ph}" autocomplete="${ac}"${meter ? ' data-meter' : ''}>
+  <button type="button" class="showpw" data-act="showpw" aria-label="Show password">Show</button></span>
+  ${meter ? '<span class="strength" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="strength-label" aria-live="polite"></span>' : ''}
+</label>`;
+
+const socials = `
+<div class="divider">or continue with</div>
+<div class="social">
+  <button class="btn ghost" type="button" data-act="social" data-p="Google">Google</button>
+  <button class="btn ghost" type="button" data-act="social" data-p="Apple">Apple</button>
+</div>`;
+
+const authCard = inner => `<section class="auth-wrap"><div class="panel auth-card">${inner}</div></section>`;
+
+
+const card = e => `<a class="card" href="#/event/${e.id}">
+  <div class="cover" style="--c:${e.hue}"><span>${e.emoji}</span></div>
+  <div class="card-body">
+    <p class="meta">${e.cat}</p>
+    <h3>${e.title}</h3>
+    <p class="muted">${e.venue}, ${e.city}</p>
+    <p class="muted">${fdate(e.date)}</p>
+    <div class="row between"><b>${fmt(e.price)}</b><span class="pill${e.seats < 20 ? ' hot' : ''}">${e.seats < 20 ? 'Only ' + e.seats + ' left' : e.seats + ' seats'}</span></div>
+  </div></a>`;
+
+const qr = seed => {
+  let cells = '';
+  for (let i = 0; i < 121; i++) {
+    const on = (seed.charCodeAt(i % seed.length) * (i + 7)) % 3 === 0 || [0,10,110,120,6,60,64].includes(i);
+    cells += `<i class="${on ? 'on' : ''}"></i>`;
+  }
+  return `<div class="qr" role="img" aria-label="Ticket QR code">${cells}</div>`;
+};
+
+const needLogin = target => {
+  returnTo = target;
+  toast('Log in to continue.');
+  location.hash = '#/login';
+  return '';
+};
+
+const totalFor = (sub, fee, coupon) => sub - (coupon.trim().toUpperCase() === 'FOYER10' ? Math.round(sub * 0.1) : 0) + fee;
+
+const P = {};
+
+P.home = () => `
+<section class="hero">
+  <div>
+    <h1>Plans worth leaving the house for.</h1>
+    <p class="lead">Concerts, startup pitches, street food and film nights across Gujarat. Pick your seats, pay in a few taps, and carry a QR ticket on your phone.</p>
+    <form class="search" data-form="search" role="search">
+      <input name="q" placeholder="Search events, venues or cities" aria-label="Search events">
+      <button class="btn">Search</button>
+    </form>
+  </div>
+  <div class="stub" aria-hidden="true">
+    <p class="stub-head">Admit one</p>
+    <h3>Monsoon Jazz Nights</h3>
+    <p>14 Jan 2027, 19:00</p>
+    <p>Riverfront Amphitheatre</p>
+    ${qr('FDR-DEMO01')}
+  </div>
+</section>
+<section class="section">
+  <div class="sec-head"><h2>Featured this month</h2><a href="#/explore">See all events</a></div>
+  <div class="grid">${EVENTS.filter(e => e.feat).map(card).join('')}</div>
+</section>
+<section class="section">
+  <h2>Browse by category</h2>
+  <div class="chips">${CATS.map(c => `<a class="chip" href="#/explore?cat=${c}">${c}</a>`).join('')}</div>
+</section>
+<section class="band">
+  <h2>Hosting an event?</h2>
+  <p>Publish your event, set ticket tiers and track sales from one place.</p>
+  <a class="btn" href="#/contact">Talk to our team</a>
+</section>`;
+
+P.explore = q => {
+  const cat = q.get('cat') || 'All';
+  return `
+<section class="page-head"><h1>Explore events</h1><p class="muted">Filter by what you're in the mood for.</p></section>
+<div class="controls" id="controls">
+  <input id="q" type="search" placeholder="Search by name, city or venue" value="${esc(q.get('q') || '')}" aria-label="Search events">
+  <select id="cat" aria-label="Category"><option>All</option>${CATS.map(c => `<option${c === cat ? ' selected' : ''}>${c}</option>`).join('')}</select>
+  <select id="price" aria-label="Price">
+    <option value="all">Any price</option><option value="free">Free</option>
+    <option value="low">Under ₹500</option><option value="high">₹500 and above</option>
+  </select>
+  <select id="sort" aria-label="Sort">
+    <option value="date">Soonest first</option><option value="price">Lowest price</option>
+  </select>
+</div>
+<div class="grid" id="grid"></div>`;
+};
+
+function renderGrid() {
+  const grid = $('#grid'); if (!grid) return;
+  const q = $('#q').value.toLowerCase(), cat = $('#cat').value, pr = $('#price').value, so = $('#sort').value;
+  let list = EVENTS.filter(e =>
+    (!q || (e.title + e.city + e.venue + e.cat).toLowerCase().includes(q)) &&
+    (cat === 'All' || e.cat === cat) &&
+    (pr === 'all' || (pr === 'free' ? e.price === 0 : pr === 'low' ? e.price > 0 && e.price < 500 : e.price >= 500)));
+  list.sort((a, b) => so === 'price' ? a.price - b.price : a.date.localeCompare(b.date));
+  grid.innerHTML = list.length ? list.map(card).join('')
+    : `<div class="empty" style="grid-column:1/-1"><h3>No events match those filters.</h3><p>Try another category or clear the search.</p></div>`;
+}
+
+P.event = e => `
+<section class="detail">
+  <div class="cover big" style="--c:${e.hue}"><span>${e.emoji}</span></div>
+  <div>
+    <p class="meta">${e.cat}</p>
+    <h1>${e.title}</h1>
+    <ul class="facts">
+      <li><b>Date</b>${fdate(e.date)}, ${e.time}</li>
+      <li><b>Venue</b>${e.venue}, ${e.city}</li>
+      <li><b>Price</b>${fmt(e.price)}</li>
+      <li><b>Availability</b>${e.seats < 20 ? 'Only ' + e.seats + ' seats left' : 'Seats available'}</li>
+    </ul>
+    <p class="desc">${e.desc}</p>
+    <div class="buy">
+      <div class="stepper">
+        <button data-act="dec" aria-label="Fewer tickets">−</button>
+        <output id="qn" aria-live="polite">1</output>
+        <button data-act="inc" aria-label="More tickets">+</button>
+      </div>
+      <a class="btn" id="buy" href="#/checkout/${e.id}?qty=1">Book tickets</a>
+    </div>
+    <p class="fine">Up to 8 tickets per order.</p>
+    <div class="row gap">
+      <button class="btn ghost sm" data-act="fav" data-id="${e.id}" aria-pressed="${favs.includes(e.id)}">${favs.includes(e.id) ? '♥ Saved' : '♡ Save to favourites'}</button>
+      <button class="btn ghost sm" data-act="remind" data-id="${e.id}">${reminders.includes(e.id) ? 'Reminder set' : 'Remind me 24 hours before'}</button>
+    </div>
+    ${reviewBlock(e)}
+  </div>
+</section>`;
+
+function setQty(n) {
+  qtyCount = n;
+  $('#qn').textContent = n;
+  $('#buy').href = `#/checkout/${curEvent.id}?qty=${n}`;
+}
+
+P.checkout = (id, q) => {
+  const e = EVENTS.find(x => x.id == id);
+  if (!e) return P.notfound();
+  if (!user) return needLogin(`#/checkout/${id}?qty=${q.get('qty') || 1}`);
+  const n = Math.max(1, Math.min(8, +q.get('qty') || 1));
+  const sub = e.price * n, fee = e.price ? n * 15 : 0, total = sub + fee;
+  const paid = e.price > 0;
+  return `
+<section class="page-head"><h1>Checkout</h1><p class="muted">Review your order and pay securely.</p></section>
+<div class="checkout">
+  <form class="panel form" data-form="checkout" data-id="${e.id}" data-qty="${n}" data-sub="${sub}" data-fee="${fee}" novalidate>
+    <h2>${paid ? 'Payment' : 'Confirm your seats'}</h2>
+    <label>Full name<input name="name" value="${esc(user.name)}" required></label>
+    <label>Email<input name="email" type="email" value="${esc(user.email)}" required></label>
+    ${paid ? `
+    <label>Card number<input name="card" inputmode="numeric" placeholder="4111 1111 1111 1111"></label>
+    <div class="two">
+      <label>Expiry<input name="exp" placeholder="MM/YY"></label>
+      <label>CVV<input name="cvv" inputmode="numeric" placeholder="123"></label>
+    </div>` : ''}
+    <label>Coupon code<input name="coupon" placeholder="Try FOYER10"></label>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn wide" id="pay">${paid ? 'Pay ' + fmt(total) : 'Confirm booking'}</button>
+    <p class="fine">Demo checkout. No real payment is taken.</p>
+  </form>
+  <aside class="panel summary">
+    <p class="meta">${e.cat}</p>
+    <h3>${e.title}</h3>
+    <p class="muted">${fdate(e.date)}, ${e.time}</p>
+    <div class="line"><span>${n} × ${fmt(e.price)}</span><span>${fmt(sub)}</span></div>
+    <div class="line"><span>Booking fee</span><span>${fmt(fee)}</span></div>
+    <div class="line"><span>Coupon</span><span id="disc">₹0</span></div>
+    <div class="line total"><b>Total</b><b id="total">${fmt(total)}</b></div>
+  </aside>
+</div>`;
+};
+
+function updateTotal() {
+  const f = document.querySelector('form[data-form=checkout]'); if (!f) return;
+  const sub = +f.dataset.sub, fee = +f.dataset.fee, disc = f.coupon.value.trim().toUpperCase() === 'FOYER10' ? Math.round(sub * 0.1) : 0;
+  const total = totalFor(sub, fee, f.coupon.value);
+  $('#disc').textContent = disc ? '−' + fmt(disc) : '₹0';
+  $('#total').textContent = fmt(total);
+  $('#pay').textContent = total ? 'Pay ' + fmt(total) : 'Confirm booking';
+}
+
+P.confirm = ref => {
+  const b = bookings.find(x => x.ref === ref);
+  if (!b) return P.notfound();
+  const e = EVENTS.find(x => x.id === b.id);
+  return `
+<section class="panel confirm">
+  <h1>You're going.</h1>
+  <p class="muted">Your seats for ${e.title} are booked. A copy is ready in My tickets.</p>
+  <div class="ticket">
+    <div class="ticket-info">
+      <h3>${e.title}</h3>
+      <p>${fdate(e.date)}, ${e.time}</p>
+      <p class="muted">${e.venue}</p>
+      <p><b>${b.qty} ticket${b.qty > 1 ? 's' : ''}</b> | Ref ${b.ref}</p>
+    </div>
+    ${qr(b.ref)}
+  </div>
+  <div class="row gap" style="justify-content:center">
+    <a class="btn" href="#/tickets">View my tickets</a>
+    <a class="btn ghost" href="#/explore">Keep exploring</a>
+  </div>
+</section>`;
+};
+
+P.tickets = () => {
+  if (!user) return needLogin('#/tickets');
+  return `
+<section class="page-head"><h1>My tickets</h1><p class="muted">Show the QR code at the entrance.</p></section>
+${bookings.length ? `<div class="list">${bookings.map(b => {
+    const e = EVENTS.find(x => x.id === b.id);
+    return `<article class="panel row-item">
+      <div class="cover sm" style="--c:${e.hue}"><span>${e.emoji}</span></div>
+      <div class="grow">
+        <h3 style="margin-bottom:2px">${e.title}</h3>
+        <p class="muted">${fdate(e.date)} | ${b.qty} ticket${b.qty > 1 ? 's' : ''} | Ref ${b.ref}</p>
+        <span class="status${b.status === 'Cancelled' ? ' off' : ''}">${b.status}</span>
+      </div>
+      <div class="actions">
+        <a class="btn ghost sm" href="#/confirm/${b.ref}">Show ticket</a>
+        ${b.status === 'Confirmed' ? `<button class="btn ghost sm" data-act="cancel" data-ref="${b.ref}">Cancel</button>` : ''}
+      </div></article>`;
+  }).join('')}</div>`
+: `<div class="empty"><h3>No tickets yet.</h3><p>Find something you like and book your first seat.</p><a class="btn" href="#/explore">Explore events</a></div>`}`;
+};
+
+P.profile = () => {
+  if (!user) return needLogin('#/profile');
+  const acc = me() || {};
+  return `
+<section class="page-head"><h1>Your profile</h1><p class="muted">Keep your details and security settings up to date.</p></section>
+<div class="two-col">
+  <div class="panel">
+    <h2 class="sub">Personal details</h2>
+    <form class="form" data-form="profile" novalidate>
+      <label>Full name<input name="name" value="${esc(user.name)}" required></label>
+      <label>Email<input value="${esc(user.email)}" disabled></label>
+      <label>Mobile number<input name="phone" value="${esc(user.phone || '')}" placeholder="+91 98xxx xxxxx"></label>
+      <p class="fine">Changing your mobile number sends a code to confirm it.</p>
+      <p class="err" role="alert"></p>
+      <button class="btn">Save changes</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2 class="sub">Security</h2>
+    <div class="toggle-row">
+      <div><b>Two-step verification</b><p class="fine">Ask for a code after your password.</p></div>
+      <button class="btn ghost sm" data-act="twofa">${acc.twoFA ? 'Turn off' : 'Turn on'}</button>
+    </div>
+    <p class="fine">${acc.verified ? 'Email verified' : 'Email not verified'}${acc.phone ? ' · mobile on file' : ''}.</p>
+    <form class="form sec" data-form="changePw" novalidate>
+      <h3 class="sub">Change password</h3>
+      ${pwField('current', 'Current password', 'Your current password', false, 'current-password')}
+      ${pwField('password', 'New password', 'At least 8 characters, with a letter and a number', true)}
+      ${pwField('confirm', 'Confirm new password', 'Type it again')}
+      <p class="err" role="alert"></p>
+      <button class="btn ghost">Update password</button>
+    </form>
+  </div>
+</div>
+<div class="panel sec-block">
+  <h2 class="sub">Delete account</h2>
+  <p class="muted">This permanently removes your Foyer login and profile from this device.</p>
+  <form class="form" data-form="deleteAcc" novalidate>
+    <label>Type DELETE to confirm<input name="confirm" autocomplete="off"></label>
+    <p class="err" role="alert"></p>
+    <button class="btn danger wide">Delete my account</button>
+  </form>
+</div>
+<div class="row" style="margin-top:24px"><button class="btn ghost" data-act="logout">Log out</button></div>`;
+};
+
+P.login = q => {
+  const code = !!q && q.get('m') === 'code';
+  return authCard(`
+  <h1>${code ? 'Log in with a code' : 'Welcome back'}</h1>
+  <p class="muted">${code ? 'No password needed. We will send a 6-digit code.' : 'Log in to manage your tickets and bookings.'}</p>
+  <div class="tabs" role="tablist" aria-label="Sign-in method">
+    <a role="tab" href="#/login" aria-selected="${!code}">Password</a>
+    <a role="tab" href="#/login?m=code" aria-selected="${code}">One-time code</a>
+  </div>
+  ${code ? `
+  <form class="form" data-form="codeStart" novalidate>
+    <label>Email or mobile number<input name="ident" autocomplete="username" inputmode="email" placeholder="you@example.com or +91 98xxx xxxxx"></label>
+    <p class="err" role="alert"></p>
+    <button class="btn wide">Send me a code</button>
+  </form>` : `
+  <form class="form" data-form="login" novalidate>
+    <label>Email or mobile number<input name="ident" autocomplete="username" placeholder="you@example.com or +91 98xxx xxxxx"></label>
+    ${pwField('password', 'Password', 'Your password', false, 'current-password')}
+    <div class="row between">
+      <label class="check"><input type="checkbox" name="remember" checked> Keep me logged in</label>
+      <a class="tlink" href="#/forgot">Forgot password?</a>
+    </div>
+    <p class="err" role="alert"></p>
+    <button class="btn wide">Log in</button>
+  </form>`}
+  ${socials}
+  <p class="auth-foot">New to Foyer? <a class="tlink" href="#/register">Create an account</a></p>
+  <p class="hint">Demo account: <b>demo@foyer.in</b> / <b>Password1</b></p>`);
+};
+
+P.register = () => authCard(`
+  <h1>Create your account</h1>
+  <p class="muted">Save tickets, track bookings and check out faster.</p>
+  <form class="form" data-form="register" novalidate>
+    <label>Full name<input name="name" autocomplete="name" placeholder="Aarav Shah"></label>
+    <label>Email<input name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+    <label>Mobile number <span class="muted opt">(optional, for ticket alerts)</span><input name="phone" inputmode="tel" autocomplete="tel" placeholder="+91 98xxx xxxxx"></label>
+    ${pwField('password', 'Password', 'At least 8 characters, with a letter and a number', true)}
+    ${pwField('confirm', 'Confirm password', 'Type it again')}
+    <label class="check"><input type="checkbox" name="terms"> I agree to the Terms of use and Privacy policy</label>
+    <p class="err" role="alert"></p>
+    <button class="btn wide">Create account</button>
+  </form>
+  ${socials}
+  <p class="auth-foot">Already have an account? <a class="tlink" href="#/login">Log in</a></p>`);
+
+P.verify = () => {
+  if (!otp) return authCard(`<h1>Nothing to verify</h1><p class="muted">Your code has expired or was never sent. Start again.</p><a class="btn wide" href="#/login">Back to log in</a>`);
+  const titles = { signup: 'Verify your email', login: 'Enter your code', reset: 'Check your code', twofa: 'Two-step check', phone: 'Confirm your mobile' };
+  const sent = otp.channel === 'phone' ? 'SMS' : 'email';
+  const dest = otp.channel === 'phone' ? maskPhone(otp.target) : maskEmail(otp.target);
+  return authCard(`
+  <p class="meta">${sent === 'SMS' ? 'SMS' : 'Email'} code</p>
+  <h1>${titles[otp.purpose]}</h1>
+  <p class="muted">Enter the 6-digit code we sent to <b>${esc(dest)}</b>. It expires in 5 minutes.</p>
+  <form class="form" data-form="verify" novalidate>
+    <div class="otp" role="group" aria-label="6-digit code">
+      ${[0, 1, 2, 3, 4, 5].map(i => `<input data-otp inputmode="numeric" maxlength="1" autocomplete="${i === 0 ? 'one-time-code' : 'off'}" aria-label="Digit ${i + 1}">`).join('')}
+    </div>
+    <p class="err" role="alert"></p>
+    <button class="btn wide">Verify</button>
+  </form>
+  <div class="row between" style="margin-top:14px"><span class="muted" id="timer"></span><button class="linkbtn" data-act="resend" id="resend" disabled>Resend code</button></div>
+  <p class="hint">Demo mode: your code is <b>${otp.code}</b>. A live app sends it by ${sent} instead.</p>
+  <p class="auth-foot"><a class="tlink" href="#/login">Use a different method</a></p>`);
+};
+
+P.reset = () => resetFor ? authCard(`
+  <h1>Set a new password</h1>
+  <p class="muted">Choose one you have not used on Foyer before.</p>
+  <form class="form" data-form="reset" novalidate>
+    ${pwField('password', 'New password', 'At least 8 characters, with a letter and a number', true)}
+    ${pwField('confirm', 'Confirm new password', 'Type it again')}
+    <p class="err" role="alert"></p>
+    <button class="btn wide">Update password</button>
+  </form>`)
+  : authCard(`<h1>Link expired</h1><p class="muted">For your security, start the reset again.</p><a class="btn wide" href="#/forgot">Start again</a>`);
+
+P.about = () => `
+<section class="page-head"><h1>We make going out easier.</h1>
+<p class="lead">Foyer connects independent organisers with people who want to show up for them. Our goal is simple: finding a good evening should take less time than the evening itself.</p></section>
+<section class="two-col">
+  <div><h2>What we care about</h2><p class="muted">Fair ticket prices, clear seat counts, and a checkout that finishes before the doors open.</p></div>
+  <div><h2>Who runs it</h2><p class="muted">A small team of organisers, designers and engineers working across Gujarat.</p></div>
+</section>`;
+
+P.faq = () => `
+<section class="page-head"><h1>Frequently asked questions</h1></section>
+<div class="faq">${QA.map(([q, a]) => `<details class="panel"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
+
+P.contact = () => `
+<section class="page-head"><h1>Contact us</h1><p class="muted">Questions about a booking or an event? Send a message and we'll reply within one working day.</p></section>
+<div class="panel narrow">
+  <form class="form" data-form="contact">
+    <label>Your name<input name="name" required></label>
+    <label>Email<input name="email" type="email" required></label>
+    <label>Topic<select name="topic"><option>Booking help</option><option>Refunds</option><option>Hosting an event</option><option>Something else</option></select></label>
+    <label>Message<textarea name="message" rows="5" required style="resize:vertical"></textarea></label>
+    <button class="btn">Send message</button>
+  </form>
+</div>`;
+
+P.legal = () => `
+<section class="page-head"><h1>Privacy and terms</h1><p class="muted">Last updated 9 December 2026. Placeholder text for this prototype.</p></section>
+<section class="prose">
+  <h2 id="privacy">Privacy policy</h2>
+  <p>We collect your name, email and phone number to manage bookings. Payment details are handled by our payment partner and are not stored on Foyer servers.</p>
+  <h2 id="terms">Terms of use</h2>
+  <p>Tickets are valid for the date and time shown. Organisers may change venues with notice. Misuse of QR codes may lead to account suspension.</p>
+</section>`;
+
+const seedReviews = {1:[['Riya S.',5,'Gorgeous sunset set, and the food stalls were great.'],['Kunal M.',4,'Sound was excellent. Arrive early for seats.']],2:[['Dev P.',4,'Sharp questions from the panel.']],3:[['Hetal J.',5,'Best garba night of the year.']],4:[['Amit R.',5,'The tasting card is a brilliant idea.']],5:[['Neha K.',4,'Loved the short films block.']],6:[['Sanjay T.',5,'Well organised route with water points.']]};
+const reviewsFor = id => [...(seedReviews[id] || []).map(([n, s, t]) => ({name: n, stars: s, text: t})), ...(reviews[id] || [])];
+const starsHtml = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+const avgRating = id => { const r = reviewsFor(id); return r.length ? r.reduce((s, x) => s + x.stars, 0) / r.length : 0; };
+
+const reviewBlock = e => {
+  const r = reviewsFor(e.id);
+  return `<div class="reviews">
+    <h2>Reviews</h2>
+    <p class="muted">${avgRating(e.id).toFixed(1)} out of 5 from ${r.length} review${r.length > 1 ? 's' : ''}</p>
+    ${r.map(x => `<div class="review"><b>${esc(x.name)}</b> <span class="stars" aria-label="${x.stars} stars">${starsHtml(x.stars)}</span><p>${esc(x.text)}</p></div>`).join('')}
+    <form class="form review-form" data-form="review" data-id="${e.id}" novalidate>
+      <label>Your rating<select name="stars"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></label>
+      <label>Your review<textarea name="text" rows="3" required style="resize:vertical"></textarea></label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn ghost">Post review</button>
+    </form>
+  </div>`;
+};
+
+const listPage = (t, s, list) => `<section class="page-head"><h1>${t}</h1><p class="muted">${s}</p></section><div class="grid">${list.map(card).join('')}</div>`;
+P.upcoming = () => listPage('Upcoming events', 'Everything coming up, soonest first.', EVENTS.slice().sort((a, b) => a.date.localeCompare(b.date)));
+P.featured = () => listPage('Featured events', 'Hand-picked by our team this month.', EVENTS.filter(e => e.feat));
+P.categories = () => `<section class="page-head"><h1>Event categories</h1><p class="muted">Pick a category to see what's on.</p></section><div class="grid">${CATS.map(c => { const n = EVENTS.filter(e => e.cat === c).length; return `<a class="card cat-tile" href="#/explore?cat=${c}"><div class="card-body"><h3>${c}</h3><p class="muted">${n} event${n > 1 ? 's' : ''}</p></div></a>`; }).join('')}</div>`;
+
+P.favourites = () => {
+  if (!user) return needLogin('#/favourites');
+  const list = EVENTS.filter(e => favs.includes(e.id));
+  return `<section class="page-head"><h1>Saved events</h1><p class="muted">Events you favourited.</p></section>${list.length ? `<div class="grid">${list.map(card).join('')}</div>` : `<div class="empty"><h3>No saved events yet.</h3><p>Tap Save on any event to find it here.</p><a class="btn" href="#/explore">Explore events</a></div>`}`;
+};
+
+P.dashboard = () => {
+  if (!user) return needLogin('#/dashboard');
+  const confirmed = bookings.filter(b => b.status === 'Confirmed');
+  const spent = confirmed.reduce((s, b) => s + b.total, 0);
+  const upcoming = confirmed.map(b => ({b, e: EVENTS.find(x => x.id === b.id)})).sort((a, b) => a.e.date.localeCompare(b.e.date));
+  return `
+<section class="page-head"><h1>Hi, ${esc(user.name.split(' ')[0])}</h1><p class="muted">Your bookings, favourites and reminders in one place.</p></section>
+<div class="stats">
+  <div class="panel stat"><b>${confirmed.length}</b><span>Active bookings</span></div>
+  <div class="panel stat"><b>${fmt(spent)}</b><span>Total spent</span></div>
+  <div class="panel stat"><b>${favs.length}</b><span>Saved events</span></div>
+  <div class="panel stat"><b>${reminders.length}</b><span>Reminders set</span></div>
+</div>
+<section class="section">
+  <div class="sec-head"><h2>Next up</h2><a href="#/tickets">All tickets</a></div>
+  ${upcoming.length ? `<div class="list">${upcoming.slice(0, 3).map(({b, e}) => `<a class="panel row-item" href="#/confirm/${b.ref}"><div class="cover sm" style="--c:${e.hue}"><span>${e.emoji}</span></div><div class="grow"><h3 style="margin-bottom:2px">${e.title}</h3><p class="muted">${fdate(e.date)} | ${b.qty} ticket${b.qty > 1 ? 's' : ''}</p></div></a>`).join('')}</div>` : `<div class="empty"><h3>Nothing booked yet.</h3><p>Pick an event to get started.</p><a class="btn" href="#/explore">Explore events</a></div>`}
+</section>
+<section class="section two-col">
+  <div class="panel"><h3>Quick links</h3><div class="stack"><a href="#/favourites">Saved events</a><a href="#/payments">Payment history</a><a href="#/profile">Edit profile</a></div></div>
+  <div class="panel"><h3>Notifications</h3><ul class="notes"><li>Booking confirmations appear after checkout.</li><li>Reminders you set are sent 24 hours before each event (simulated here).</li></ul></div>
+</section>`;
+};
+
+P.payments = () => {
+  if (!user) return needLogin('#/payments');
+  return `<section class="page-head"><h1>Payment history</h1><p class="muted">Every payment and refund for your bookings.</p></section>${bookings.length ? `<div class="panel table-wrap"><table><thead><tr><th>Reference</th><th>Event</th><th>Booked on</th><th>Amount</th><th>Status</th></tr></thead><tbody>${bookings.map(b => { const e = EVENTS.find(x => x.id === b.id); return `<tr><td>${b.ref}</td><td>${e.title}</td><td>${fdate(new Date(b.at).toISOString().slice(0, 10))}</td><td>${fmt(b.total)}</td><td><span class="status${b.status === 'Cancelled' ? ' off' : ''}">${b.status === 'Cancelled' ? 'Refund queued' : 'Paid'}</span></td></tr>`; }).join('')}</tbody></table></div>` : `<div class="empty"><h3>No payments yet.</h3><p>Your payment history will show up here after your first booking.</p></div>`}`;
+};
+
+P.forgot = () => authCard(`
+  <h1>Reset password</h1>
+  <p class="muted">Enter your email or mobile number and we'll send you a 6-digit code.</p>
+  <form class="form" data-form="forgot" novalidate>
+    <label>Email or mobile number<input name="ident" autocomplete="username" placeholder="you@example.com"></label>
+    <p class="err" role="alert"></p>
+    <button class="btn wide">Send code</button>
+  </form>
+  <p class="auth-foot"><a class="tlink" href="#/login">Back to log in</a></p>`);
+
+P.notfound = () => `
+<section class="notfound">
+  <h1>This page wandered off.</h1>
+  <p class="muted">The link may be old, or the event may have ended.</p>
+  <a class="btn" href="#/">Back to home</a>
+</section>`;
+
+function header() {
+  $('#auth').innerHTML = user
+    ? `<a href="#/dashboard" class="nav" style="text-decoration:none;font-weight:600">Dashboard</a><a class="avatar" href="#/profile" aria-label="Your profile">${esc(user.name[0].toUpperCase())}</a>`
+    : `<a href="#/login" style="text-decoration:none;font-weight:600">Log in</a><a class="btn sm" href="#/register">Sign up</a>`;
+}
+
+function render() {
+  const raw = location.hash.slice(1) || '/';
+  const [path, qs] = raw.split('?');
+  const q = new URLSearchParams(qs || '');
+  const [page = 'home', arg] = path.split('/').filter(Boolean);
+  curEvent = null; qtyCount = 1;
+  let html;
+  switch (page) {
+    case 'home': html = P.home(); break;
+    case 'explore': html = P.explore(q); break;
+    case 'event': curEvent = EVENTS.find(x => x.id == arg) || null; html = curEvent ? P.event(curEvent) : P.notfound(); break;
+    case 'checkout': html = P.checkout(arg, q); break;
+    case 'confirm': html = P.confirm(arg); break;
+    case 'tickets': html = P.tickets(); break;
+    case 'profile': html = P.profile(); break;
+    case 'login': html = P.login(q); break;
+    case 'verify': html = P.verify(); break;
+    case 'reset': html = P.reset(); break;
+    case 'register': html = P.register(); break;
+    case 'about': html = P.about(); break;
+    case 'faq': html = P.faq(); break;
+    case 'contact': html = P.contact(); break;
+    case 'legal': html = P.legal(); break;
+    case 'dashboard': html = P.dashboard(); break;
+    case 'payments': html = P.payments(); break;
+    case 'favourites': html = P.favourites(); break;
+    case 'upcoming': html = P.upcoming(); break;
+    case 'featured': html = P.featured(); break;
+    case 'categories': html = P.categories(); break;
+    case 'forgot': html = P.forgot(); break;
+    default: html = P.notfound();
+  }
+  $('#main').innerHTML = html;
+  document.querySelectorAll('.nav a[data-page]').forEach(a => a.classList.toggle('on', a.dataset.page === page));
+  header();
+  if (page === 'explore') renderGrid();
+  if (page === 'checkout') updateTotal();
+  if (page === 'verify') document.querySelector('[data-otp]')?.focus();
+  if (page === 'event') qtyCount = 1;
+  window.scrollTo(0, 0);
+}
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+const FORMS = {
+  search: f => { location.hash = '#/explore?q=' + encodeURIComponent(f.q.value.trim()); },
+  checkout: f => {
+    const err = f.querySelector('#err');
+    const e = EVENTS.find(x => x.id == f.dataset.id), paid = e.price > 0;
+    if (!f.elements.name.value.trim() || !/^\S+@\S+\.\S+$/.test(f.email.value)) return err.textContent = 'Add your name and a valid email.';
+    if (paid) {
+      if (f.card.value.replace(/\s/g, '').length !== 16) return err.textContent = 'Enter a 16-digit card number.';
+      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(f.exp.value)) return err.textContent = 'Use an expiry date in MM/YY format.';
+      if (!/^\d{3}$/.test(f.cvv.value)) return err.textContent = 'CVV must be 3 digits.';
+    }
+    const total = totalFor(+f.dataset.sub, +f.dataset.fee, f.coupon.value);
+    const ref = 'FDR' + Math.random().toString(36).slice(2, 8).toUpperCase();
+    bookings.unshift({ ref, id: e.id, qty: +f.dataset.qty, total, status: 'Confirmed', at: Date.now() });
+    save('bookings', bookings);
+    toast(paid ? 'Payment received. Your tickets are ready.' : 'Seats confirmed.');
+    location.hash = '#/confirm/' + ref;
+  },
+  login: f => {
+    const E = f.elements, err = f.querySelector('.err');
+    const ident = E.ident.value.trim(), pw = E.password.value;
+    if (!isEmail(ident) && !isPhone(ident)) return err.textContent = 'Enter the email or mobile number you signed up with.';
+    if (!pw) return err.textContent = 'Enter your password.';
+    const acc = findAccount(ident);
+    const lockLeft = acc ? acc.lockUntil - Date.now() : 0;
+    if (lockLeft > 0) return err.textContent = `Too many failed attempts. Try again in ${Math.ceil(lockLeft / 60000)} min, or log in with a code.`;
+    if (!acc || !acc.pw || acc.pw !== hashPw(pw, acc.salt)) {
+      if (acc) {
+        acc.fails = (acc.fails || 0) + 1;
+        if (acc.fails >= 5) { acc.lockUntil = Date.now() + 5 * 60000; acc.fails = 0; }
+        saveAccounts();
+      }
+      return err.textContent = acc && acc.lockUntil > Date.now() ? 'Account locked for 5 minutes after 5 failed attempts.' : 'Email or password is incorrect.';
+    }
+    remember = E.remember.checked;
+    if (!acc.verified) {
+      sendOtp('signup', 'email', acc.email, { id: acc.email });
+      toast('Verify your email first. We sent you a code.');
+      return location.hash = '#/verify';
+    }
+    if (acc.twoFA) {
+      sendOtp('twofa', acc.phone ? 'phone' : 'email', acc.phone || acc.email, { id: acc.email || acc.phone, keep: remember });
+      return location.hash = '#/verify';
+    }
+    signIn(acc, remember, 'Welcome back, ' + acc.name.split(' ')[0] + '.', '#/tickets');
+  },
+  codeStart: f => {
+    const err = f.querySelector('.err'), ident = f.elements.ident.value.trim();
+    if (!isEmail(ident) && !isPhone(ident)) return err.textContent = 'Enter a valid email or mobile number.';
+    const mail = isEmail(ident);
+    const target = mail ? normEmail(ident) : normPhone(ident);
+    if (mail && !findAccount(target)) return err.textContent = 'No account uses that email. Create one instead.';
+    sendOtp('login', mail ? 'email' : 'phone', target, { id: target });
+    location.hash = '#/verify';
+  },
+  register: f => {
+    const E = f.elements, err = f.querySelector('.err');
+    const name = E.name.value.trim(), email = normEmail(E.email.value);
+    const phone = E.phone.value.trim() ? normPhone(E.phone.value) : '';
+    const pw = E.password.value;
+    if (name.length < 2) return err.textContent = 'Add your full name.';
+    if (!isEmail(email)) return err.textContent = 'Enter a valid email address.';
+    if (phone && !isPhone(phone)) return err.textContent = 'Enter a valid mobile number, or leave it blank.';
+    if (findAccount(email)) return err.textContent = 'An account already uses this email. Log in instead.';
+    if (phone && findAccount(phone)) return err.textContent = 'That mobile number is linked to another account.';
+    if (!pwOk(pw)) return err.textContent = 'Use at least 8 characters, with a letter and a number.';
+    if (pw !== E.confirm.value) return err.textContent = 'The passwords do not match.';
+    if (!E.terms.checked) return err.textContent = 'Please accept the terms to continue.';
+    const salt = Math.random().toString(36).slice(2, 8);
+    accounts.push({ name, email, phone, salt, pw: hashPw(pw, salt), verified: false, twoFA: false, fails: 0, lockUntil: 0 });
+    saveAccounts();
+    sendOtp('signup', 'email', email, { id: email });
+    location.hash = '#/verify';
+  },
+  verify: f => {
+    const err = f.querySelector('.err'), boxes = [...f.querySelectorAll('[data-otp]')];
+    if (!otp) return err.textContent = 'No code is waiting. Request a new one.';
+    if (otp.attempts >= 5) return err.textContent = 'Too many wrong attempts. Request a new code.';
+    if (Date.now() > otp.expires) return err.textContent = 'This code has expired. Request a new one.';
+    const code = boxes.map(b => b.value).join('');
+    if (code.length < 6) return err.textContent = 'Enter all 6 digits.';
+    if (code !== otp.code) {
+      otp.attempts++;
+      const left = 5 - otp.attempts;
+      boxes.forEach(b => b.value = '');
+      boxes[0].focus();
+      return err.textContent = left ? `That code is not right. ${left} attempt${left > 1 ? 's' : ''} left.` : 'Too many wrong attempts. Request a new code.';
+    }
+    const { purpose, target, carry } = otp;
+    otp = null;
+    if (purpose === 'signup') {
+      const acc = findAccount(carry.id);
+      acc.verified = true;
+      return signIn(acc, true, 'Email verified. Welcome to Foyer.', '#/explore');
+    }
+    if (purpose === 'login') {
+      let acc = findAccount(target);
+      if (!acc) {
+        acc = { name: 'Foyer member', email: '', phone: target, salt: '', pw: '', verified: true, twoFA: false, fails: 0, lockUntil: 0 };
+        accounts.push(acc);
+      }
+      acc.verified = true;
+      return signIn(acc, true, 'You are logged in.', '#/tickets');
+    }
+    if (purpose === 'twofa') {
+      const acc = findAccount(carry.id);
+      return signIn(acc, carry.keep, 'Verified. Welcome back.', '#/tickets');
+    }
+    if (purpose === 'reset') {
+      resetFor = carry.id;
+      return location.hash = '#/reset';
+    }
+    if (purpose === 'phone') {
+      const acc = findAccount(carry.id);
+      acc.phone = target;
+      saveAccounts();
+      if (user) { user.phone = target; persistUser(); }
+      toast('Mobile number confirmed.');
+      return location.hash = '#/profile';
+    }
+  },
+  profile: f => {
+    const E = f.elements, err = f.querySelector('.err'), acc = me();
+    if (!acc) return needLogin('#/profile');
+    const name = E.name.value.trim();
+    const phone = E.phone.value.trim() ? normPhone(E.phone.value) : '';
+    if (name.length < 2) return err.textContent = 'Add your full name.';
+    if (phone && !isPhone(phone)) return err.textContent = 'Enter a valid mobile number, or leave it blank.';
+    if (phone && phone !== (acc.phone || '') && findAccount(phone)) return err.textContent = 'That number is linked to another account.';
+    acc.name = name; user.name = name;
+    saveAccounts(); persistUser(); header();
+    if (phone && phone !== acc.phone) {
+      sendOtp('phone', 'phone', phone, { id: acc.email || acc.phone });
+      toast('Name saved. Confirm your new mobile number.');
+      return location.hash = '#/verify';
+    }
+    if (!phone && acc.phone) { acc.phone = ''; user.phone = ''; saveAccounts(); persistUser(); }
+    toast('Profile saved.');
+  },
+  changePw: f => {
+    const E = f.elements, err = f.querySelector('.err'), acc = me();
+    if (!acc || !acc.pw || acc.pw !== hashPw(E.current.value, acc.salt)) return err.textContent = 'Your current password is not right.';
+    if (!pwOk(E.password.value)) return err.textContent = 'Use at least 8 characters, with a letter and a number.';
+    if (E.password.value !== E.confirm.value) return err.textContent = 'The passwords do not match.';
+    const salt = Math.random().toString(36).slice(2, 8);
+    Object.assign(acc, { salt, pw: hashPw(E.password.value, salt) });
+    saveAccounts();
+    f.reset();
+    toast('Password changed.');
+  },
+  deleteAcc: f => {
+    const err = f.querySelector('.err');
+    if (f.elements.confirm.value.trim() !== 'DELETE') return err.textContent = 'Type DELETE in capitals to confirm.';
+    const acc = me();
+    if (acc) accounts.splice(accounts.indexOf(acc), 1);
+    saveAccounts();
+    user = null; persistUser(); header();
+    toast('Your account has been deleted.');
+    location.hash = '#/';
+  },
+  contact: f => { toast('Thanks. We reply within one working day.'); f.reset(); },
+  review: f => {
+    if (!user) return needLogin('#/event/' + f.dataset.id);
+    const text = f.elements.text.value.trim(), err = f.querySelector('#err');
+    if (text.length < 10) return err.textContent = 'Write at least 10 characters.';
+    const id = f.dataset.id;
+    reviews[id] = [...(reviews[id] || []), {name: user.name, stars: +f.elements.stars.value, text}];
+    save('reviews', reviews);
+    toast('Thanks for your review.');
+    render();
+  },
+  forgot: f => {
+    const err = f.querySelector('.err'), ident = f.elements.ident.value.trim();
+    if (!isEmail(ident) && !isPhone(ident)) return err.textContent = 'Enter a valid email or mobile number.';
+    const acc = findAccount(ident);
+    if (!acc) return err.textContent = 'No account matches those details. Check them or create an account.';
+    const mail = isEmail(ident);
+    sendOtp('reset', mail ? 'email' : 'phone', mail ? acc.email : acc.phone, { id: acc.email || acc.phone });
+    location.hash = '#/verify';
+  },
+  reset: f => {
+    const E = f.elements, err = f.querySelector('.err');
+    const acc = findAccount(resetFor);
+    if (!acc) { resetFor = null; return location.hash = '#/forgot'; }
+    const pw = E.password.value;
+    if (!pwOk(pw)) return err.textContent = 'Use at least 8 characters, with a letter and a number.';
+    if (pw !== E.confirm.value) return err.textContent = 'The passwords do not match.';
+    if (acc.pw && acc.pw === hashPw(pw, acc.salt)) return err.textContent = 'That is your current password. Choose a new one.';
+    const salt = Math.random().toString(36).slice(2, 8);
+    Object.assign(acc, { salt, pw: hashPw(pw, salt), verified: true, fails: 0, lockUntil: 0 });
+    saveAccounts();
+    resetFor = null;
+    toast('Password updated. Log in with your new password.');
+    location.hash = '#/login';
+  }
+};
+
+document.addEventListener('submit', e => {
+  const k = e.target.dataset.form;
+  if (!k) return;
+  e.preventDefault();
+  FORMS[k](e.target);
+});
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act;
+  if (a === 'inc' && curEvent) setQty(Math.min(8, curEvent.seats, qtyCount + 1));
+  if (a === 'dec' && curEvent) setQty(Math.max(1, qtyCount - 1));
+  if (a === 'cancel') {
+    const b = bookings.find(x => x.ref === t.dataset.ref);
+    if (b) { b.status = 'Cancelled'; save('bookings', bookings); toast('Booking cancelled. Refund queued (demo).'); render(); }
+  }
+  if (a === 'theme') applyTheme(isDarkNow() ? 'light' : 'dark');
+  if (a === 'logout') { user = null; save('user', null); toast('You have logged out.'); location.hash = '#/'; }
+  if (a === 'fav' || a === 'remind') {
+    if (!user) return needLogin(location.hash);
+    const id = +t.dataset.id;
+    if (a === 'fav') {
+      favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+      save('favs', favs);
+      toast(favs.includes(id) ? 'Saved to favourites.' : 'Removed from favourites.');
+    } else {
+      reminders = reminders.includes(id) ? reminders.filter(x => x !== id) : [...reminders, id];
+      save('reminders', reminders);
+      toast(reminders.includes(id) ? 'Reminder set for 24 hours before.' : 'Reminder removed.');
+    }
+    render();
+  }
+  if (a === 'resend' && otp) { sendOtp(otp.purpose, otp.channel, otp.target, otp.carry); toast('A new code is on its way.'); render(); }
+  if (a === 'showpw') {
+    const i = t.parentElement.querySelector('input');
+    i.type = i.type === 'password' ? 'text' : 'password';
+    t.textContent = i.type === 'password' ? 'Show' : 'Hide';
+    t.setAttribute('aria-label', i.type === 'password' ? 'Show password' : 'Hide password');
+  }
+  if (a === 'social') {
+    signIn(findAccount('demo@foyer.in'), true, t.dataset.p + ' sign-in is simulated. You are in the demo account.', '#/tickets');
+  }
+  if (a === 'twofa') {
+    const acc = me();
+    if (acc) { acc.twoFA = !acc.twoFA; saveAccounts(); toast(acc.twoFA ? 'Two-step verification is on.' : 'Two-step verification is off.'); render(); }
+  }
+});
+
+document.addEventListener('input', e => {
+  if (e.target.closest('#controls')) renderGrid();
+  if (e.target.name === 'coupon') updateTotal();
+});
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.meter !== undefined) {
+    const { score, label } = strengthOf(el.value), wrap = el.closest('label');
+    wrap.querySelectorAll('.strength i').forEach((b, i) => b.classList.toggle('on', i < score));
+    wrap.querySelector('.strength-label').textContent = label;
+  }
+  if (el.hasAttribute && el.hasAttribute('data-otp')) {
+    const boxes = [...document.querySelectorAll('[data-otp]')], i = boxes.indexOf(el);
+    el.value = el.value.replace(/\D/g, '').slice(-1);
+    if (el.value && i < boxes.length - 1) boxes[i + 1].focus();
+    if (boxes.every(b => b.value)) el.form.requestSubmit();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (!e.target.hasAttribute || !e.target.hasAttribute('data-otp')) return;
+  const boxes = [...document.querySelectorAll('[data-otp]')], i = boxes.indexOf(e.target);
+  if (e.key === 'Backspace' && !e.target.value && i > 0) { e.preventDefault(); boxes[i - 1].value = ''; boxes[i - 1].focus(); }
+});
+document.addEventListener('paste', e => {
+  if (!e.target.hasAttribute || !e.target.hasAttribute('data-otp')) return;
+  e.preventDefault();
+  const digits = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+  const boxes = [...document.querySelectorAll('[data-otp]')];
+  boxes.forEach((b, i) => b.value = digits[i] || '');
+  boxes[Math.min(digits.length, 5)].focus();
+  if (digits.length === 6) e.target.form.requestSubmit();
+});
+
+const isDarkNow = () => document.documentElement.dataset.theme
+  ? document.documentElement.dataset.theme === 'dark'
+  : matchMedia('(prefers-color-scheme: dark)').matches;
+function paintThemeBtn() {
+  const b = $('#theme'); if (!b) return;
+  const dark = isDarkNow();
+  b.textContent = dark ? 'Light mode' : 'Dark mode';
+  b.setAttribute('aria-pressed', String(dark));
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  save('theme', t);
+  paintThemeBtn();
+}
+const savedTheme = load('theme', null);
+if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+paintThemeBtn();
+
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
