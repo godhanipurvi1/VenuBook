@@ -1,47 +1,86 @@
-﻿const PAGES = {
-  dashboard: 'Dashboard',
-  users: 'Users',
-  roles: 'Roles',
-  'audit-log': 'Audit log',
-  settings: 'Settings',
-  reports: 'Reports'
-};
+﻿import { applyTheme } from './theme.js';
+
+const NAV = [
+  ['dashboard', 'Dashboard'],
+  ['applications', 'Organiser applications'],
+  ['bookings', 'Bookings and refunds'],
+  ['events', 'Events'],
+  ['coupons', 'Coupons'],
+  ['checkins', 'Check-in log'],
+  ['audit', 'Audit log'],
+  ['settings', 'Settings'],
+  ['users', 'Users'],
+  ['roles', 'Roles'],
+  ['reports', 'Reports']
+];
 
 const LOADERS = {
   dashboard: () => import('./pages/dashboard.js'),
-  users: () => import('./pages/users.js')
+  applications: () => import('./pages/applications.js'),
+  bookings: () => import('./pages/bookings.js'),
+  events: () => import('./pages/events.js'),
+  coupons: () => import('./pages/coupons.js'),
+  checkins: () => import('./pages/checkins.js'),
+  audit: () => import('./pages/audit-log.js'),
+  settings: () => import('./pages/settings.js'),
+  users: () => import('./pages/users.js'),
+  roles: () => import('./pages/roles.js'),
+  reports: () => import('./pages/reports.js')
 };
 
 export async function mount(container) {
-  const back = document.createElement('a');
-  back.textContent = '< All sides';
-  back.href = '#';
-  const title = document.createElement('h1');
-  title.textContent = 'Super Admin';
-  const nav = document.createElement('nav');
-  nav.style.cssText = 'display:flex;gap:12px;margin:12px 0;flex-wrap:wrap';
-  const body = document.createElement('section');
-  container.append(back, title, nav, body);
+  applyTheme();
+  container.innerHTML = '';
+  container.style.cssText = 'max-width:none;margin:0;padding:0';
+
+  const root = document.createElement('div');
+  root.className = 'sa-root';
+  root.innerHTML = '<div class="layout"><aside><div class="brand">Foyer<small>Super admin</small></div><nav></nav><div class="foot"><a href="#">&lt; All sides</a><button class="btn ghost sm" type="button" data-act="logout">Log out</button></div></aside><main></main></div>';
+  container.appendChild(root);
+
+  const nav = root.querySelector('nav');
+  const main = root.querySelector('main');
+
+  root.querySelector('[data-act="logout"]').onclick = async () => {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    location.reload();
+  };
 
   async function show(key) {
-    [...nav.children].forEach(b => { b.style.fontWeight = b.dataset.page === key ? 'bold' : 'normal'; });
-    body.textContent = 'Loading...';
-    if (!LOADERS[key]) { body.textContent = PAGES[key] + ' is not built yet.'; return; }
+    [...nav.children].forEach(a => a.classList.toggle('on', a.dataset.page === key));
+    main.innerHTML = '';
+    const title = document.createElement('h1');
+    title.textContent = NAV.find(n => n[0] === key)[1];
+    const section = document.createElement('section');
+    main.append(title, section);
+    section.textContent = 'Loading...';
     try {
       const mod = await LOADERS[key]();
-      body.textContent = '';
-      await mod.render(body);
+      section.textContent = '';
+      await mod.render(section);
+      if (key !== 'dashboard') {
+        const panel = document.createElement('div');
+        panel.className = 'panel';
+        panel.append(...section.childNodes);
+        section.appendChild(panel);
+      }
+      section.querySelectorAll('button:not([class])').forEach(b => { b.className = 'btn sm'; });
     } catch (e) {
-      body.textContent = 'Error: ' + e.message;
+      section.innerHTML = '';
+      const err = document.createElement('p');
+      err.className = 'err';
+      err.textContent = 'Error: ' + e.message;
+      section.appendChild(err);
     }
   }
 
-  Object.entries(PAGES).forEach(([key, label]) => {
-    const b = document.createElement('button');
-    b.textContent = label;
-    b.dataset.page = key;
-    b.onclick = () => show(key);
-    nav.appendChild(b);
+  NAV.forEach(([key, label]) => {
+    const a = document.createElement('a');
+    a.textContent = label;
+    a.href = '#';
+    a.dataset.page = key;
+    a.onclick = (e) => { e.preventDefault(); show(key); };
+    nav.appendChild(a);
   });
 
   show('dashboard');

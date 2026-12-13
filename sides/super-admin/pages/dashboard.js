@@ -1,28 +1,33 @@
-﻿export async function render(el) {
-  const res = await fetch('/api/admin/dashboard', { credentials: 'include' });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || ('HTTP ' + res.status));
-  }
-  const d = await res.json();
+﻿import { h, money } from '../common.js';
+import { api } from '../common.js';
+
+export async function render(el) {
+  const d = await api('GET', '/api/admin/dashboard');
   const cards = [
-    ['Users', d.users],
-    ['Events', d.events],
-    ['Bookings', d.bookings],
-    ['Revenue', '\u20B9' + (d.revenuePaise / 100).toLocaleString('en-IN')]
+    [money(d.gross), 'Gross booking value'],
+    [d.confirmed ?? 0, 'Confirmed bookings'],
+    [d.ticketsSold ?? 0, 'Tickets sold'],
+    [money(d.commission), 'Platform commission (' + (d.commissionPct ?? 10) + '%)'],
+    [money(d.refundsDone), 'Refunds completed'],
+    [d.pendingRefunds ?? 0, 'Pending refunds'],
+    [d.pendingApplications ?? 0, 'Pending organiser applications'],
+    [d.checkins ?? 0, 'Check-ins recorded']
   ];
-  const grid = document.createElement('div');
-  grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px';
-  cards.forEach(([label, value]) => {
-    const c = document.createElement('div');
-    c.style.cssText = 'border:1px solid #ccc;border-radius:10px;padding:16px';
-    const v = document.createElement('div');
-    v.style.cssText = 'font-size:1.6em;font-weight:bold';
-    v.textContent = value;
-    const l = document.createElement('div');
-    l.textContent = label;
-    c.append(v, l);
-    grid.appendChild(c);
-  });
-  el.appendChild(grid);
+  el.append(h('div', { class: 'stats' },
+    cards.map(([v, l]) => h('div', { class: 'stat' }, h('b', {}, String(v)), h('span', {}, l)))));
+
+  const byEvent = d.byEvent || [];
+  const recent = d.recent || [];
+  el.append(h('div', { class: 'two' },
+    h('div', { class: 'panel' },
+      h('h2', {}, 'Tickets sold by event'),
+      byEvent.length
+        ? byEvent.map(r => h('div', { class: 'bar' }, h('span', {}, r.title), h('span'), h('b', {}, String(r.sold))))
+        : h('p', { class: 'muted' }, 'No events yet.'),
+      h('p', { class: 'note' }, 'Organiser payable is ' + money(d.payable) + ' (gross less commission). Figures cover confirmed bookings only.')),
+    h('div', { class: 'panel' },
+      h('h2', {}, 'Recent bookings'),
+      recent.length
+        ? recent.map(b => h('div', { class: 'bar' }, h('span', {}, b.title), h('span', {}, b.ref), h('span', {}, money(b.total))))
+        : h('p', { class: 'muted' }, 'No bookings yet.'))));
 }

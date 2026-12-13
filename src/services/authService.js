@@ -91,6 +91,9 @@ function login(body) {
     recordFailure(email);
     throw fail(401, 'BAD_CREDENTIALS', 'Email or password is incorrect.');
   }
+  if (db.prepare('SELECT status FROM users WHERE id = ?').get(row.id)?.status === 'suspended') {
+    throw fail(403, 'ACCOUNT_SUSPENDED', 'This account has been suspended. Contact support.');
+  }
   failures.delete(email);
   return getPublicUser(row.id);
 }

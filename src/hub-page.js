@@ -1,7 +1,7 @@
 ﻿module.exports = function hubPage() {
   return `<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Foyer Sides</title></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Foyer Sides</title><link rel="stylesheet" href="/css/global.css"></head>
 <body><script src="/js/hub.js"></script></body>
 </html>`;
 };
