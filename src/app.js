@@ -13,9 +13,12 @@ function createApp() {
   app.use(express.json({ limit: '50kb' }));
   app.use(cookieParser());
   app.use('/api', attachUser, routes);
+  app.get('/hub', (_req, res) => res.type('html').send(require('./hub-page')()));
+  app.use('/sides', express.static(path.join(__dirname, '..', 'sides')));
   app.use(express.static(PUBLIC_DIR));
   app.use(errorHandler);
   return app;
 }
 
 module.exports = { createApp };
+

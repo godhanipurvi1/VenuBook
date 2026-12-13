@@ -1,0 +1,7 @@
+﻿module.exports = function hubPage() {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Foyer Sides</title></head>
+<body><script src="/js/hub.js"></script></body>
+</html>`;
+};
