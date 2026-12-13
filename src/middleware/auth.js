@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const config = require('../config');
 const { getPublicUser } = require('../services/authService');
 const { AppError } = require('../utils/errors');
+const db = require('../db');
 
 // Reads the session cookie on every API request and sets req.user (or null).
 function attachUser(req, _res, next) {
@@ -31,4 +32,12 @@ function requireRole(...roles) {
   };
 }
 
-module.exports = { attachUser, requireAuth, requireRole };
+// Only accounts with a row in the sponsors table may use sponsor routes.
+function requireSponsor(req, _res, next) {
+  if (!req.user) return next(new AppError(401, 'Log in to continue.'));
+  const row = db.prepare('SELECT 1 FROM sponsors WHERE user_id = ?').get(req.user.id);
+  if (!row) return next(new AppError(403, 'Sponsor accounts only.'));
+  next();
+}
+
+module.exports = { attachUser, requireAuth, requireRole, requireSponsor };

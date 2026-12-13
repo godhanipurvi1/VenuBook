@@ -21,8 +21,8 @@ export function needLogin() {
 export function renderHeader() {
   const u = state.user;
   $('#auth').innerHTML = u
-    ? `<a href="#/notifications">Alerts</a>
-       <a href="#/dashboard">Dashboard</a>
+    ? `
+       
        <a href="#/profile">Profile</a>
        <a class="avatar" href="#/profile" aria-label="Your profile">${esc(u.name[0].toUpperCase())}</a>`
     : `<a href="#/login">Log in</a>

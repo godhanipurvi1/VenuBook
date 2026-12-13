@@ -13,6 +13,19 @@ CREATE TABLE IF NOT EXISTS users (
   created_at            INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS sponsors (
+  user_id      INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  company_name TEXT    NOT NULL DEFAULT '',
+  category     TEXT    NOT NULL DEFAULT '',
+  website      TEXT    NOT NULL DEFAULT '',
+  email        TEXT    NOT NULL DEFAULT '',
+  phone        TEXT    NOT NULL DEFAULT '',
+  city         TEXT    NOT NULL DEFAULT '',
+  description  TEXT    NOT NULL DEFAULT '',
+  docs         TEXT    NOT NULL DEFAULT '[]',
+  created_at   INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS events (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   emoji       TEXT    NOT NULL,
