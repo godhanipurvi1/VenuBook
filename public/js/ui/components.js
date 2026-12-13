@@ -23,6 +23,7 @@ export function renderHeader() {
   $('#auth').innerHTML = u
     ? `<a href="#/notifications">Alerts</a>
        <a href="#/dashboard">Dashboard</a>
+       <a href="#/profile">Profile</a>
        <a class="avatar" href="#/profile" aria-label="Your profile">${esc(u.name[0].toUpperCase())}</a>`
     : `<a href="#/login">Log in</a>
        <a class="btn sm" href="#/register">Sign up</a>`;

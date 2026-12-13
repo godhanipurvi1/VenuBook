@@ -9,7 +9,8 @@ export function paintThemeButton() {
   const btn = $('#theme');
   if (!btn) return;
   const dark = isDark();
-  btn.textContent = dark ? 'Light mode' : 'Dark mode';
+  btn.textContent = dark ? '☀️' : '🌙';
+  btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
   btn.setAttribute('aria-pressed', String(dark));
 }
 

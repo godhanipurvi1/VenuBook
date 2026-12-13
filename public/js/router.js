@@ -1,4 +1,4 @@
-import { state } from './state.js';
+﻿import { state } from './state.js';
 import { $ } from './ui/dom.js';
 import { needLogin, renderHeader } from './ui/components.js';
 import { home } from './pages/home.js';
@@ -8,6 +8,7 @@ import { checkout, confirmPage } from './pages/checkout.js';
 import * as account from './pages/account.js';
 import * as auth from './pages/auth.js';
 import * as info from './pages/info.js';
+import * as profilePage from './pages/profile.js';
 
 // Route table. auth: needs a logged-in user. roles: only these roles may view.
 const ROUTES = {
@@ -17,7 +18,7 @@ const ROUTES = {
   checkout: { page: checkout, auth: true },
   confirm: { page: confirmPage, auth: true },
   tickets: { page: account.tickets, auth: true },
-  profile: { page: account.profile, auth: true },
+  profile: { page: profilePage.profile, auth: true },
   dashboard: { page: account.dashboard, auth: true },
   payments: { page: account.payments, auth: true },
   favourites: { page: account.favourites, auth: true },
@@ -26,7 +27,9 @@ const ROUTES = {
   organiser: { page: info.organiser, auth: true },
   login: { page: auth.login },
   register: { page: auth.register },
+  otp: { page: auth.otp },
   forgot: { page: auth.forgot },
+  reset: { page: auth.reset },
   about: { page: info.about },
   faq: { page: info.faq },
   contact: { page: info.contact },
