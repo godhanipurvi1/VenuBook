@@ -2,3 +2,5 @@ node_modules/
 data/
 .env
 _old/
+combined.txt
+tickets.txt
