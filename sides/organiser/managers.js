@@ -9,11 +9,11 @@ db.exec(`CREATE TABLE IF NOT EXISTS event_manager_assignments (
   PRIMARY KEY (manager_user_id, event_id)
 );`);
 
-const isManager = (id) => db.prepare("SELECT id, name, email FROM users WHERE id = ? AND LOWER(role) LIKE '%manager%'").get(id);
+const isManager = (id) => db.prepare("SELECT u.id, u.name, u.email FROM users u JOIN event_managers m ON m.user_id = u.id WHERE u.id = ?").get(id);
 
 function overview(userId) {
   const events = db.prepare('SELECT id, title, status FROM events WHERE organiser_user_id = ? ORDER BY event_date, id').all(userId);
-  const managers = db.prepare("SELECT id, name, email FROM users WHERE LOWER(role) LIKE '%manager%' ORDER BY name").all();
+  const managers = db.prepare("SELECT u.id, u.name, u.email FROM users u JOIN event_managers m ON m.user_id = u.id ORDER BY u.name").all();
   const assigned = db.prepare('SELECT manager_user_id AS managerId, event_id AS eventId FROM event_manager_assignments WHERE organiser_user_id = ?').all(userId);
   return { events, managers, assigned };
 }

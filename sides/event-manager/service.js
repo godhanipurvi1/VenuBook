@@ -1,0 +1,21 @@
+﻿const db = require('../../src/db');
+const { AppError } = require('../../src/utils/errors');
+
+const SELECT = `SELECT e.id, e.title, e.category, e.city, e.venue, e.event_date AS date, e.event_time AS time, e.seats, e.status,
+  COALESCE((SELECT SUM(b.qty) FROM bookings b WHERE b.event_id = e.id AND b.status = 'Confirmed'), 0) AS sold,
+  COALESCE((SELECT SUM(b.qty) FROM bookings b WHERE b.event_id = e.id AND b.status = 'Confirmed' AND b.checked_in_at IS NOT NULL), 0) AS checkedIn`;
+const FROM = ' FROM events e JOIN event_manager_assignments a ON a.event_id = e.id WHERE a.manager_user_id = ?';
+
+function listAssigned(userId) {
+  return db.prepare(SELECT + FROM + ' ORDER BY e.event_date, e.id').all(userId);
+}
+
+function getAssigned(userId, rawId) {
+  const id = Number(rawId);
+  if (!Number.isInteger(id)) throw new AppError(404, 'Event not found.');
+  const row = db.prepare(SELECT + ', e.description' + FROM + ' AND e.id = ?').get(userId, id);
+  if (!row) throw new AppError(404, 'Event not found.');
+  return row;
+}
+
+module.exports = { listAssigned, getAssigned };
