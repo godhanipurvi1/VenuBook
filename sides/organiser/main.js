@@ -121,8 +121,6 @@ export async function mount(container) {
     });
     const soon = document.createElement('div');
     soon.className = 'og-sub soon';
-    soon.textContent = 'Event managers: coming soon';
-    nav.appendChild(soon);
     root.querySelector('[data-act="logout"]').onclick = logout;
     show('dashboard');
   }
