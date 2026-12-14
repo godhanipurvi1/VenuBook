@@ -95,6 +95,13 @@ function renderCheckin() {
     .catch(e => { app.textContent = 'Failed to load: ' + e.message; });
 }
 
+function renderOrganiserStaff() {
+  setLayout(true);
+  import('/sides/organiser-staff/main.js')
+    .then(m => m.mount(app))
+    .catch(e => { app.textContent = 'Failed to load: ' + e.message; });
+}
+
 function renderSide(slug) {
   const side = SIDES.find(s => s.slug === slug);
   if (!side) return renderList();
@@ -103,6 +110,7 @@ function renderSide(slug) {
   if (slug === 'organiser') return renderOrganiser();
   if (slug === 'event-manager') return renderEventManager();
   if (slug === 'checkin-staff') return renderCheckin();
+  if (slug === 'organiser-staff') return renderOrganiserStaff();
   if (slug === 'sponsor') return renderSponsor();
 
   setLayout(false);

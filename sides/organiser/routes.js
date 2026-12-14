@@ -3,6 +3,7 @@ const { requireOrganiser } = require('./guard');
 const svc = require('./service');
 const fin = require('./finance');
 const act = require('./activity');
+const tsk = require('./tasks');
 const prof = require('./profile');
 const mgr = require('./managers');
 
@@ -36,5 +37,8 @@ router.get('/managers', (req, res) => res.json(mgr.overview(req.user.id)));
 router.put('/managers/:id/assignments', (req, res) => res.json(mgr.save(req.user.id, req.params.id, req.body || {})));
 
 router.get('/activity', (req, res) => res.json(act.list(req.user.id)));
+
+router.get('/tasks', (req, res) => res.json(tsk.overview(req.user.id)));
+router.post('/tasks', (req, res) => res.status(201).json(tsk.create(req.user.id, req.body || {})));
 
 module.exports = router;
