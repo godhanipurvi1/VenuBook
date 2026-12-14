@@ -2,6 +2,7 @@
 const { requireOrganiser } = require('./guard');
 const svc = require('./service');
 const fin = require('./finance');
+const prof = require('./profile');
 
 router.use(requireOrganiser);
 
@@ -25,5 +26,8 @@ router.get('/bookings', (req, res) => res.json(fin.listBookings(req.user.id, req
 router.get('/finance', (req, res) => res.json(fin.overview(req.user.id)));
 router.put('/payout-account', (req, res) => res.json({ account: fin.saveAccount(req.user.id, req.body || {}) }));
 router.post('/payouts', (req, res) => res.status(201).json({ payout: fin.requestPayout(req.user.id, req.body || {}) }));
+
+router.get('/profile', (req, res) => res.json(prof.get(req.user.id)));
+router.put('/profile', (req, res) => res.json({ profile: prof.save(req.user.id, req.body || {}) }));
 
 module.exports = router;
