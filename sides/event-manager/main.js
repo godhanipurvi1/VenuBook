@@ -41,10 +41,11 @@ const CSS = `
 .em-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1b1b2f;color:#fff;padding:12px 20px;border-radius:10px;z-index:99;max-width:90vw}
 `;
 
-const NAV = [['dashboard', 'Dashboard'], ['events', 'My events']];
+const NAV = [['dashboard', 'Dashboard'], ['events', 'My events'], ['profile', 'Profile']];
 const LOADERS = {
   dashboard: () => import('./pages/dashboard.js'),
   events: () => import('./pages/events.js'),
+  profile: () => import('./pages/profile.js'),
   'event-detail': () => import('./pages/event-detail.js')
 };
 

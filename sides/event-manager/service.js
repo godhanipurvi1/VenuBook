@@ -18,4 +18,11 @@ function getAssigned(userId, rawId) {
   return row;
 }
 
-module.exports = { listAssigned, getAssigned };
+function profile(userId) {
+  const u = db.prepare('SELECT name, email FROM users WHERE id = ?').get(userId);
+  if (!u) throw new AppError(404, 'Account not found.');
+  const n = db.prepare('SELECT COUNT(*) AS n FROM event_manager_assignments WHERE manager_user_id = ?').get(userId).n;
+  return { name: u.name, email: u.email, assigned: n };
+}
+
+module.exports = { listAssigned, getAssigned, profile };
