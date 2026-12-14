@@ -17,7 +17,8 @@ const SELECT_EVENTS = `
                         WHERE b.event_id = e.id AND b.status = 'Confirmed'), 0) AS seats_left,
     (SELECT COUNT(*) FROM reviews r WHERE r.event_id = e.id) AS review_count,
     (SELECT AVG(r.stars) FROM reviews r WHERE r.event_id = e.id) AS avg_rating
-  FROM events e`;
+  FROM events e
+  WHERE e.status = 'Published'`;
 
 const mapEvent = r => ({
   id: r.id,
@@ -62,12 +63,12 @@ function listEvents(filters = {}) {
   if (String(filters.featured) === '1') where.push('e.featured = 1');
 
   const order = Object.hasOwn(SORTS, filters.sort) ? SORTS[filters.sort] : SORTS.date;
-  const sql = `${SELECT_EVENTS}${where.length ? ` WHERE ${where.join(' AND ')}` : ''} ORDER BY ${order}`;
+  const sql = `${SELECT_EVENTS}${where.length ? ` AND ${where.join(' AND ')}` : ''} ORDER BY ${order}`;
   return db.prepare(sql).all(...params).map(mapEvent);
 }
 
 function getEvent(id) {
-  const row = db.prepare(`${SELECT_EVENTS} WHERE e.id = ?`).get(id);
+  const row = db.prepare(`${SELECT_EVENTS} AND e.id = ?`).get(id);
   if (!row) throw new AppError(404, 'Event not found.');
   return mapEvent(row);
 }
@@ -125,7 +126,7 @@ function setFlag(table, userId, eventId, on) {
 }
 
 function meta() {
-  const cities = db.prepare('SELECT DISTINCT city FROM events ORDER BY city').all().map(r => r.city);
+  const cities = db.prepare("SELECT DISTINCT city FROM events WHERE status = 'Published' ORDER BY city").all().map(r => r.city);
   return { categories: CATEGORIES, cities };
 }
 
