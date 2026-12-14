@@ -1,3 +1,4 @@
+const { applyApplicationStatus } = require('../../src/services/organiserApproval');
 ﻿const db = require('../../src/db');
 const { AppError } = require('../../src/utils/errors');
 const { str } = require('../../src/utils/validate');
@@ -75,10 +76,8 @@ function setApplicationStatus(actor, id, status) {
   const perm = APPLICATION_STATUSES[status];
   if (!perm) throw new AppError(400, 'Unknown status.');
   requirePerm(perm);
-  const row = db.prepare('SELECT * FROM organiser_applications WHERE id = ?').get(id);
-  if (!row) throw new AppError(404, 'Application not found.');
-  db.prepare('UPDATE organiser_applications SET status = ? WHERE id = ?').run(status, id);
-  audit(actor.id, 'Set application status', 'organiser_application', id, `${row.org} to ${status}`);
+  const result = applyApplicationStatus(id, status);
+  audit(actor.id, 'Set application status', 'organiser_application', result.id, `${result.org} to ${result.to}`);
 }
 
 // Bookings and refunds

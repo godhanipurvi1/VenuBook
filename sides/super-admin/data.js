@@ -1,3 +1,4 @@
+const { applyApplicationStatus } = require('../../src/services/organiserApproval');
 ﻿const db = require('../../src/db');
 const { AppError } = require('../../src/utils/errors');
 const now = () => Date.now();
@@ -52,12 +53,9 @@ function listApplications() {
 }
 
 function setApplicationStatus(actorId, id, status) {
-  if (!APP_STATUSES.includes(status)) throw new AppError(400, 'Status must be Under review, Approved or Rejected.');
-  const row = db.prepare('SELECT id, status FROM organiser_applications WHERE id = ?').get(id);
-  if (!row) throw new AppError(404, 'Application not found.');
-  db.prepare('UPDATE organiser_applications SET status = ? WHERE id = ?').run(status, id);
-  audit(actorId, 'application.update', 'application', id, { from: row.status, to: status });
-  return { id: Number(id), status };
+  const result = applyApplicationStatus(id, status);
+  audit(actorId, 'application.update', 'application', result.id, { from: result.from, to: result.to });
+  return { id: result.id, status: result.to };
 }
 
 function listCoupons() {
