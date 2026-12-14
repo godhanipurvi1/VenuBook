@@ -263,3 +263,27 @@ td a { font-weight: 600; }
   color: var(--warn-text);
   border-left: 4px solid var(--warn-text);
 }
+
+/* ---------- 10. Hub (side picker) ---------- */
+.hub-main { max-width: 900px; margin: 40px auto; padding: 0 16px; font-family: var(--font); }
+.hub-main.full { max-width: none; margin: 0; padding: 0; }
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+.hub-card {
+  display: block;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.hub-card:hover { border-color: var(--brand); }
+.hub-card strong { color: var(--text); }
+.hub-desc { color: var(--text-muted); margin-top: 4px; }
+.hub-muted { color: var(--text-muted); }
+.hub-back { display: inline-block; margin-bottom: 16px; }
+.hub-topbar { padding: 12px 32px; }

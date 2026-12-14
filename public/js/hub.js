@@ -10,43 +10,85 @@
   { slug: 'sponsor', name: 'Sponsor', desc: 'Sponsorship and promotions', pages: ['dashboard','opportunities','applications','sponsorships','payments'] }
 ];
 
-const app = document.createElement('main');
-app.style.cssText = 'font-family:system-ui,sans-serif;max-width:900px;margin:40px auto;padding:0 16px';
+// Load the shared stylesheet once, so the hub uses the same colours as every side.
+function loadGlobalStyles() {
+  if (document.querySelector('link[data-foyer-global]')) return;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = '/styles/global.css';
+  link.dataset.foyerGlobal = '';
+  document.head.appendChild(link);
+}
+loadGlobalStyles();
+
+const app = document.createElement('div');
+app.className = 'hub-main';
 document.body.appendChild(app);
 
-function el(tag, text, style) {
+function el(tag, text, className) {
   const e = document.createElement(tag);
   if (text !== undefined) e.textContent = text;
-  if (style) e.style.cssText = style;
+  if (className) e.className = className;
   return e;
 }
 
-function renderList() {
+// Clears the container and sets its width: 'full' for sides that draw their own layout.
+function setLayout(full) {
+  app.className = full ? 'hub-main full' : 'hub-main';
   app.innerHTML = '';
+}
+
+function renderList() {
+  setLayout(false);
   app.appendChild(el('h1', 'Foyer: choose a side'));
-  const grid = el('div', undefined, 'display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px');
+  const grid = el('div', undefined, 'hub-grid');
   SIDES.forEach((s, i) => {
-    const a = el('a', undefined, 'display:block;padding:18px;border:1px solid #ccc;border-radius:12px;text-decoration:none;color:inherit');
+    const a = el('a', undefined, 'hub-card');
     a.href = '#' + s.slug;
-    a.append(el('strong', (i + 1) + '. ' + s.name), el('div', s.desc));
+    a.append(el('strong', (i + 1) + '. ' + s.name), el('div', s.desc, 'hub-desc'));
     grid.appendChild(a);
   });
   app.appendChild(grid);
+}
+
+async function renderSponsor() {
+  setLayout(true);
+  const bar = el('div', undefined, 'hub-topbar');
+  const back = el('a', '< All sides');
+  back.href = '#';
+  bar.appendChild(back);
+  const view = el('div', 'Loading...');
+  app.append(bar, view);
+  try {
+    const { startSponsor } = await import('/sides/sponsor/boot.js');
+    startSponsor(view);
+  } catch (e) {
+    view.textContent = 'Failed to load: ' + e.message;
+  }
+}
+
+function renderSuperAdmin() {
+  setLayout(true);
+  import('/sides/super-admin/main.js')
+    .then(m => m.mount(app))
+    .catch(e => { app.textContent = 'Failed to load: ' + e.message; });
 }
 
 function renderSide(slug) {
   const side = SIDES.find(s => s.slug === slug);
   if (!side) return renderList();
   if (slug === 'customer') { location.replace('/'); return; }
-  if (slug === 'super-admin') { app.innerHTML = ''; import('/sides/super-admin/main.js').then(m => m.mount(app)).catch(e => { app.textContent = 'Failed to load: ' + e.message; }); return; }
-  app.innerHTML = '';
-  const back = el('a', '< All sides');
+  if (slug === 'super-admin') return renderSuperAdmin();
+  if (slug === 'sponsor') return renderSponsor();
+
+  setLayout(false);
+  const back = el('a', '< All sides', 'hub-back');
   back.href = '#';
-  app.append(back, el('h1', side.name), el('p', side.desc));
+  app.append(back, el('h1', side.name), el('p', side.desc, 'hub-muted'));
   const list = el('ul');
   side.pages.forEach(p => list.appendChild(el('li', p)));
   app.appendChild(list);
-  app.appendChild(el('p', 'Screens will appear here as this side is built.', 'color:#777'));
+  app.appendChild(el('p', 'Screens will appear here as this side is built.', 'hub-muted'));
 }
 
 function route() {
@@ -56,4 +98,3 @@ function route() {
 
 window.addEventListener('hashchange', route);
 route();
-
