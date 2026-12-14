@@ -45,7 +45,7 @@ function dashboard(userId) {
 function listEvents(userId) {
   return db.prepare(`
     SELECT e.id, e.title, e.category, e.city, e.venue, e.event_date AS date, e.event_time AS time,
-           e.seats, e.status, e.rejection_reason AS rejectionReason,
+           e.seats, e.price, e.description, e.status, e.rejection_reason AS rejectionReason,
            COALESCE((SELECT SUM(b.qty) FROM bookings b WHERE b.event_id = e.id AND b.status = 'Confirmed'), 0) AS sold
     FROM events e WHERE e.organiser_user_id = ? ORDER BY e.event_date`).all(userId);
 }
@@ -53,7 +53,7 @@ function listEvents(userId) {
 function getOwnEvent(userId, id) {
   return db.prepare(`
     SELECT id, title, category, city, venue, event_date AS date, event_time AS time,
-           price, seats, status, rejection_reason AS rejectionReason
+           price, seats, description, status, rejection_reason AS rejectionReason
     FROM events WHERE id = ? AND organiser_user_id = ?`).get(id, userId);
 }
 
