@@ -1,95 +1,62 @@
-﻿const NAV = [
-  ['dashboard', 'Dashboard'],
-  ['opportunities', 'Opportunities'],
-  ['applications', 'Applications'],
-  ['sponsorships', 'Sponsorships'],
-  ['payments', 'Payments and invoices'],
-  ['assets', 'Brand assets'],
-  ['campaigns', 'Campaigns'],
-  ['analytics', 'Analytics'],
-  ['messages', 'Messages'],
-  ['reports', 'Reports'],
-  ['support', 'Support'],
-  ['profile', 'Company profile'],
+﻿// sides/sponsor/main.js: sponsor shell with sidebar, log out, and one screen at a time.
+import { h } from './ui.js';
+
+const NAV = [
+  ['dashboard', 'Dashboard', () => import('./pages/dashboard.js')],
+  ['opportunities', 'Opportunities', () => import('./pages/opportunities.js')],
+  ['applications', 'Applications', () => import('./pages/applications.js')],
+  ['sponsorships', 'Sponsorships', () => import('./pages/sponsorships.js')],
+  ['payments', 'Payments and invoices', () => import('./pages/payments.js')],
+  ['assets', 'Brand assets', () => import('./pages/assets.js')],
+  ['campaigns', 'Campaigns', () => import('./pages/campaigns.js')],
+  ['analytics', 'Analytics', () => import('./pages/analytics.js')],
+  ['messages', 'Messages', () => import('./pages/messages.js')],
+  ['reports', 'Reports', () => import('./pages/reports.js')],
+  ['support', 'Support', () => import('./pages/support.js')],
+  ['profile', 'Company profile', () => import('./pages/profile.js')],
 ];
 
-// Screens are added here as their page files are written.
-const LOADERS = {
-  dashboard: () => import('./pages/dashboard.js'),
-};
-
 export function mount(container) {
-  container.innerHTML = '';
-container.classList.add('app-host');
+  container.replaceChildren();
+  container.classList.add('app-host');
 
-  const root = document.createElement('div');
-  root.className = 'app-shell';
+  const nav = h('nav');
+  const main = h('main');
+  const links = {};
 
-  const aside = document.createElement('aside');
-  const brand = document.createElement('div');
-  brand.className = 'brand';
-  brand.textContent = 'Foyer';
-  const sub = document.createElement('small');
-  sub.textContent = 'Sponsor';
-  brand.appendChild(sub);
+  const logout = h('button', {
+    type: 'button',
+    class: 'btn ghost sm',
+    onclick: async () => {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+      location.reload();
+    },
+  }, 'Log out');
 
-  const nav = document.createElement('nav');
-  const logout = document.createElement('button');
-  logout.type = 'button';
-logout.className = 'btn ghost sm';
-  logout.textContent = 'Log out';
-  logout.onclick = async () => {
-    await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
-    location.reload();
-  };
-  aside.append(brand, nav, logout);
-
-  const main = document.createElement('main');
-  root.append(aside, main);
-  container.appendChild(root);
+  container.appendChild(h('div', { class: 'app-shell' },
+    h('aside', {},
+      h('div', { class: 'brand' }, 'Foyer', h('small', {}, 'Sponsor')),
+      nav,
+      h('div', { class: 'foot' }, logout)),
+    main));
 
   async function show(key) {
-    [...nav.children].forEach(a => a.classList.toggle('on', a.dataset.page === key));
-    main.textContent = '';
-    const title = document.createElement('h1');
-    title.textContent = NAV.find(n => n[0] === key)[1];
-    const section = document.createElement('section');
-    main.append(title, section);
-
-    const load = LOADERS[key];
-    if (!load) {
-      section.textContent = 'This screen is not built yet.';
-      return;
-    }
-    section.textContent = 'Loading...';
+    Object.entries(links).forEach(([k, a]) => a.classList.toggle('on', k === key));
+    const section = h('section', { class: 'screen' }, h('p', { class: 'muted' }, 'Loading...'));
+    main.replaceChildren(section);
     try {
+      const load = NAV.find(n => n[0] === key)[2];
       const mod = await load();
-      section.textContent = '';
       await mod.render(section);
-      if (key !== 'dashboard') {
-        const panel = document.createElement('div');
-        panel.className = 'panel';
-        panel.append(...section.childNodes);
-        section.appendChild(panel);
-      }
     } catch (e) {
-      section.textContent = '';
-      const err = document.createElement('p');
-      err.className = 'err';
-      err.textContent = 'Error: ' + e.message;
-      section.appendChild(err);
+      section.replaceChildren(h('p', { class: 'err' }, 'Error: ' + e.message));
     }
   }
 
   NAV.forEach(([key, label]) => {
-    const a = document.createElement('a');
-    a.textContent = label;
-    a.href = '#';
-    a.dataset.page = key;
-    a.onclick = e => { e.preventDefault(); show(key); };
-    nav.appendChild(a);
+    links[key] = h('a', { href: '#', onclick: e => { e.preventDefault(); show(key); } }, label);
+    nav.appendChild(links[key]);
   });
 
   show('dashboard');
 }
-

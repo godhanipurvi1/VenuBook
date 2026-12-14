@@ -1,37 +1,36 @@
 ﻿import { api } from '../api.js';
+import { h, page, card, split, empty, note, badge, when } from '../ui.js';
 
 function tile(value, label) {
-  const card = document.createElement('div');
-  card.className = 'card';
-  const n = document.createElement('div');
-  n.className = 'n';
-  n.textContent = value;
-  const l = document.createElement('div');
-  l.className = 'l';
-  l.textContent = label;
-  card.append(n, l);
-  return card;
+  const na = value === null;
+  return h('div', { class: 'card' },
+    h('div', { class: na ? 'n na' : 'n' }, na ? 'Not connected yet' : String(value)),
+    h('div', { class: 'l' }, label));
 }
 
 export async function render(section) {
-  const d = await api('/dashboard');
-  const shown = v => (v === null ? 'Not connected yet' : String(v));
+  const [d, messages] = await Promise.all([api('/dashboard'), api('/messages')]);
+  const recent = messages.slice(0, 3).map(m => h('div', { class: 'msg' },
+    h('div', { class: 'msg-head' }, h('strong', {}, m.subject), m.readAt ? null : badge('New', 'brand')),
+    h('div', { class: 'muted' }, when(m.createdAt))));
 
-  const grid = document.createElement('div');
-  grid.className = 'grid';
-  grid.append(
-    tile(shown(d.applications), 'Total applications'),
-    tile(shown(d.sponsorships), 'Active sponsorships'),
-    tile(shown(d.invoices), 'Outstanding invoices'),
-    tile(d.campaignsTotal, 'Campaigns'),
-    tile(d.campaignsPending, 'Campaigns awaiting approval'),
-    tile(d.supportOpen, 'Open support requests'),
-    tile(d.messagesUnread, 'Unread messages'),
-  );
-
-  const note = document.createElement('p');
-  note.className = 'note';
-  note.textContent = 'Impressions, clicks, QR scans and leads need campaign tracking, which is not connected yet.';
-
-  section.append(grid, note);
+  section.replaceChildren(
+    ...page('Dashboard', 'Dashboard'),
+    h('div', { class: 'grid' },
+      tile(d.applications, 'Total applications'),
+      tile(d.sponsorships, 'Active sponsorships'),
+      tile(d.invoices, 'Outstanding invoices'),
+      tile(d.campaignsTotal, 'Campaigns'),
+      tile(d.campaignsPending, 'Campaigns awaiting approval'),
+      tile(d.supportOpen, 'Open support requests'),
+      tile(d.messagesUnread, 'Unread messages')),
+    h('div', { class: 'grid' },
+      tile('Not tracked yet', 'Impressions'),
+      tile('Not tracked yet', 'Clicks'),
+      tile('Not tracked yet', 'QR scans'),
+      tile('Not tracked yet', 'Leads')),
+    note('Impressions, clicks, QR scans and leads need campaign tracking, which is not connected yet.'),
+    split(
+      card('Recent applications', empty('Applications are not stored yet, so none are listed.')),
+      card('Messages', ...(recent.length ? recent : [empty('No messages yet.')]))));
 }
