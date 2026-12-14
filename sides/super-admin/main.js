@@ -31,11 +31,11 @@ const LOADERS = {
 export async function mount(container) {
   applyTheme();
   container.innerHTML = '';
-  container.style.cssText = 'max-width:none;margin:0;padding:0';
+  container.classList.add('app-host');
 
   const root = document.createElement('div');
   root.className = 'sa-root';
-  root.innerHTML = '<div class="layout"><aside><div class="brand">Foyer<small>Super admin</small></div><nav></nav><div class="foot"><a href="#">&lt; All sides</a><button class="btn ghost sm" type="button" data-act="logout">Log out</button></div></aside><main></main></div>';
+  root.innerHTML = '<div class="app-shell"><aside><div class="brand">Foyer<small>Super admin</small></div><nav></nav><div class="foot"><a href="#">&lt; All sides</a><button class="btn ghost sm" type="button" data-act="logout">Log out</button></div></aside><main></main></div>';
   container.appendChild(root);
 
   const nav = root.querySelector('nav');
@@ -85,3 +85,4 @@ export async function mount(container) {
 
   show('dashboard');
 }
+

@@ -1,4 +1,4 @@
-const router = require('express').Router();
+﻿const router = require('express').Router();
 const db = require('../db');
 const { requireAuth, requireSponsor } = require('../middleware/auth');
 const { AppError } = require('../utils/errors');
@@ -56,4 +56,5 @@ router.post('/documents', requireSponsor, (req, res) => {
   res.json({ profile: profileOf(req.user.id) });
 });
 
+router.use(require('../../sides/sponsor/routes'));
 module.exports = router;

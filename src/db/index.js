@@ -15,6 +15,7 @@ db.exec(SCHEMA);
 migrateUsers(db);
 migrateUserStatus(db);
 db.exec(require('./admin-schema'));
+db.exec(require('./sponsor-schema'));
 
 // One row per signed-in browser. Logout, password reset and "log out everywhere" set revoked_at.
 db.exec(`
@@ -32,5 +33,6 @@ db.exec(`
 `);
 
 module.exports = db;
+
 
 
