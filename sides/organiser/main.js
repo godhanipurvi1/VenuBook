@@ -44,11 +44,13 @@ const CSS = `
 .og-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1b1b2f;color:#fff;padding:12px 20px;border-radius:10px;z-index:99;max-width:90vw}
 `;
 
-const NAV = [['dashboard', 'Dashboard'], ['events', 'My events'], ['event-form', 'Create event']];
+const NAV = [['dashboard', 'Dashboard'], ['events', 'My events'], ['event-form', 'Create event'], ['bookings', 'Bookings'], ['finance', 'Finance and payouts']];
 const LOADERS = {
   dashboard: () => import('./pages/dashboard.js'),
   events: () => import('./pages/events.js'),
-  'event-form': () => import('./pages/event-form.js')
+  'event-form': () => import('./pages/event-form.js'),
+  bookings: () => import('./pages/bookings.js'),
+  finance: () => import('./pages/finance.js')
 };
 
 export async function mount(container) {
@@ -116,7 +118,7 @@ export async function mount(container) {
     });
     const soon = document.createElement('div');
     soon.className = 'og-sub soon';
-    soon.textContent = 'Bookings, finance and profile: coming soon';
+    soon.textContent = 'Business profile and event managers: coming soon';
     nav.appendChild(soon);
     root.querySelector('[data-act="logout"]').onclick = logout;
     show('dashboard');
