@@ -74,11 +74,19 @@ function renderSuperAdmin() {
     .catch(e => { app.textContent = 'Failed to load: ' + e.message; });
 }
 
+function renderOrganiser() {
+  setLayout(true);
+  import('/sides/organiser/main.js')
+    .then(m => m.mount(app))
+    .catch(e => { app.textContent = 'Failed to load: ' + e.message; });
+}
+
 function renderSide(slug) {
   const side = SIDES.find(s => s.slug === slug);
   if (!side) return renderList();
   if (slug === 'customer') { location.replace('/'); return; }
   if (slug === 'super-admin') return renderSuperAdmin();
+  if (slug === 'organiser') return renderOrganiser();
   if (slug === 'sponsor') return renderSponsor();
 
   setLayout(false);
