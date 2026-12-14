@@ -3,9 +3,8 @@ import { api, esc } from '../api.js';
 export async function render(box) {
   const p = await api('GET', '/api/manager/profile');
   const can = [
-    'Manage schedule, tasks, team and check-in staff for assigned events',
-    'Log and advance incidents',
-    'Submit change requests and closure reports',
+    'View the events assigned to you, with venue, tickets sold and open tasks',
+    'See event details and check-in counts',
     'Not included: publishing, cancelling, refunds, payouts and platform settings'
   ];
   box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;align-items:start">' +
