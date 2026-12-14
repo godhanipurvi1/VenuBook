@@ -44,7 +44,7 @@ const CSS = `
 .og-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1b1b2f;color:#fff;padding:12px 20px;border-radius:10px;z-index:99;max-width:90vw}
 `;
 
-const NAV = [['dashboard', 'Dashboard'], ['events', 'My events'], ['event-form', 'Create event'], ['bookings', 'Bookings'], ['finance', 'Finance and payouts'], ['profile', 'Business profile'], ['managers', 'Event managers']];
+const NAV = [['dashboard', 'Dashboard'], ['events', 'My events'], ['event-form', 'Create event'], ['bookings', 'Bookings'], ['finance', 'Finance and payouts'], ['profile', 'Business profile'], ['managers', 'Event managers'], ['activity', 'Activity']];
 const LOADERS = {
   dashboard: () => import('./pages/dashboard.js'),
   events: () => import('./pages/events.js'),
@@ -52,7 +52,8 @@ const LOADERS = {
   bookings: () => import('./pages/bookings.js'),
   finance: () => import('./pages/finance.js'),
   profile: () => import('./pages/profile.js'),
-  managers: () => import('./pages/managers.js')
+  managers: () => import('./pages/managers.js'),
+  activity: () => import('./pages/activity.js')
 };
 
 export async function mount(container) {
