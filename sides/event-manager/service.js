@@ -5,7 +5,7 @@ require('../organiser/tasks'); // makes sure the staff_tasks table exists
 const SELECT = `SELECT e.id, e.title, e.category, e.city, e.venue, e.event_date AS date, e.event_time AS time, e.seats, e.status,
   COALESCE((SELECT SUM(b.qty) FROM bookings b WHERE b.event_id = e.id AND b.status = 'Confirmed'), 0) AS sold,
   COALESCE((SELECT SUM(b.qty) FROM bookings b WHERE b.event_id = e.id AND b.status = 'Confirmed' AND b.checked_in_at IS NOT NULL), 0) AS checkedIn,
-  COALESCE((SELECT COUNT(*) FROM staff_tasks st WHERE st.event_id = e.id AND st.status <> 'Done'), 0) AS openTasks`;
+  (COALESCE((SELECT COUNT(*) FROM staff_tasks st WHERE st.event_id = e.id AND st.status <> 'Done'), 0) + COALESCE((SELECT COUNT(*) FROM em_tasks mt WHERE mt.event_id = e.id AND mt.status <> 'Completed'), 0)) AS openTasks`;
 const FROM = ' FROM events e JOIN event_manager_assignments a ON a.event_id = e.id WHERE a.manager_user_id = ?';
 
 function listAssigned(userId) {

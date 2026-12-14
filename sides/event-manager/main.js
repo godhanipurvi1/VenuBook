@@ -103,7 +103,7 @@ export async function mount(container) {
   }
 
   async function go(key, arg) {
-    const title = key === 'event-detail' ? 'Event details' : (NAV.find((n) => n[0] === key) || NAV[0])[1];
+    const title = key === 'event-detail' ? 'Event workspace' : (NAV.find((n) => n[0] === key) || NAV[0])[1];
     root.querySelector('h1').textContent = title;
     const navKey = key === 'event-detail' ? 'events' : key;
     root.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.page === navKey));
