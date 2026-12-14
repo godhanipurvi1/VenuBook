@@ -90,4 +90,12 @@ function createDraft(userId, body) {
   return getOwnEvent(userId, result.lastInsertRowid);
 }
 
-module.exports = { dashboard, listEvents, createDraft };
+function submitForApproval(userId, id) {
+  const ev = getOwnEvent(userId, id);
+  if (!ev) throw new AppError(404, 'Event not found.');
+  if (ev.status !== 'Draft') throw new AppError(409, 'Only drafts can be submitted.');
+  db.prepare("UPDATE events SET status = 'Pending approval' WHERE id = ? AND organiser_user_id = ?").run(id, userId);
+  return getOwnEvent(userId, id);
+}
+
+module.exports = { dashboard, listEvents, createDraft, submitForApproval };
