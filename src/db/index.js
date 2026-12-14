@@ -1,9 +1,10 @@
-const fs = require('fs');
+﻿const fs = require('fs');
 const path = require('path');
 const Database = require('better-sqlite3');
 const config = require('../config');
 const { SCHEMA } = require('./schema');
 const { migrateUsers } = require('./migrate');
+const { migrateUserStatus } = require('./migrate-status');
 
 fs.mkdirSync(path.dirname(config.dbFile), { recursive: true });
 
@@ -12,6 +13,7 @@ db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 db.exec(SCHEMA);
 migrateUsers(db);
+migrateUserStatus(db);
 db.exec(require('./admin-schema'));
 
 // One row per signed-in browser. Logout, password reset and "log out everywhere" set revoked_at.
@@ -30,4 +32,5 @@ db.exec(`
 `);
 
 module.exports = db;
+
 
