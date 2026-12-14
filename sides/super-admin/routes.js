@@ -32,4 +32,6 @@ router.get('/settings', (_req, res) => res.json(svc.getSettings()));
 router.patch('/settings', (req, res) => res.json(svc.updateSettings(req.user.id, req.body)));
 router.get('/reports', (req, res) => res.json(svc.report(req.query)));
 
+router.use(require('./approvals'));
+
 module.exports = router;
