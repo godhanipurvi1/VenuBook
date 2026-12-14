@@ -6,6 +6,6 @@
     credentials: 'same-origin',
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status}) on /api/sponsor${path}`);
   return data;
 }
