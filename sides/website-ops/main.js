@@ -5,9 +5,8 @@
   const PAGE_DIR = "/sides/website-ops/pages/";
   const PAGE_FILES = ["dashboard", "organisers", "bookings", "events", "faqs", "activity", "profile"];
 
-  // Every rule is scoped to #ops-admin, so the public site's styles are not affected.
   const CSS = `
-#ops-admin{position:fixed;inset:0;display:flex;background:#f4f4f8;color:#1d1f3b;font:15px "Segoe UI",system-ui,Arial,sans-serif;z-index:9999;text-align:left}
+#ops-admin{position:fixed;inset:0;display:flex;background:#f4f4f8;color:#1d1f3b;font:15px "Segoe UI",system-ui,Arial,sans-serif;z-index:9999;text-align:left;overflow:auto}
 #ops-admin *{box-sizing:border-box}
 #ops-admin aside{width:290px;flex-shrink:0;background:#fff;border-right:1px solid #e3e3ec;display:flex;flex-direction:column;padding:28px 18px}
 #ops-admin .brand{font-size:30px;font-weight:700;color:#5141c1;padding:0 8px;line-height:1}
@@ -17,6 +16,10 @@
 #ops-admin nav a.on{background:#ebe8fb;color:#5141c1;font-weight:600}
 #ops-admin .out{margin-top:auto}
 #ops-admin main{flex:1;overflow:auto;padding:26px 36px 40px;min-width:0}
+#ops-admin.center{justify-content:center;align-items:flex-start}
+#ops-admin .login{width:380px;margin-top:80px;background:#fff;border:1px solid #e3e3ec;border-radius:10px;padding:28px}
+#ops-admin .login h3{margin:18px 0 14px;font-size:18px}
+#ops-admin .err{color:#c0262c;margin:12px 0;font-size:14px}
 #ops-admin .crumb{color:#6b6f85;font-size:14px}
 #ops-admin h1{font-size:32px;margin:8px 0 22px;font-weight:700}
 #ops-admin h3{margin:0 0 14px;font-size:18px}
@@ -50,18 +53,17 @@
 @media (max-width:1100px){#ops-admin .grid{grid-template-columns:repeat(3,1fr)}#ops-admin .two{grid-template-columns:1fr}}
 `;
 
-  // Shared helpers that every page file uses through window.OpsAdmin.
-  const OpsAdmin = {
-    pages: [],
-    actions: {},
-    me: null,
-    register(page) {
-      OpsAdmin.pages.push(page);
-      Object.assign(OpsAdmin.actions, page.actions || {});
-    },
-    api, esc, fmtTime, fmtDate, money, can, toast, activityTable,
-  };
-  window.OpsAdmin = OpsAdmin;
+  const style = document.createElement("style");
+  style.textContent = CSS;
+  document.head.appendChild(style);
+
+  const root = document.createElement("div");
+  root.id = "ops-admin";
+  document.body.appendChild(root);
+
+  let me = null;
+  let active = null;
+  let pagesLoaded = false;
 
   function esc(s) {
     return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -76,7 +78,7 @@
     return "\u20B9" + Number(n).toLocaleString("en-IN");
   }
   function can(perm) {
-    return !!OpsAdmin.me && OpsAdmin.me.permissions.some(p => p.name === perm && p.granted);
+    return !!me && me.permissions.some(p => p.name === perm && p.granted);
   }
   function activityTable(rows) {
     return rows.length
@@ -84,68 +86,96 @@
       : `<p>No activity yet.</p>`;
   }
 
-  async function api(path, body, method) {
-    const res = await fetch("/api/ops" + path, {
+  // Every request goes through here so errors carry the HTTP status.
+  async function request(url, body, method) {
+    const res = await fetch(url, {
       method: method || (body !== undefined ? "POST" : "GET"),
       headers: { "Content-Type": "application/json" },
       body: body !== undefined ? JSON.stringify(body) : undefined,
       credentials: "same-origin",
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Something went wrong.");
+    if (!res.ok) {
+      const err = new Error(data.error || "Something went wrong.");
+      err.status = res.status;
+      throw err;
+    }
     return data;
   }
+  const api = (path, body, method) => request("/api/ops" + path, body, method);
 
-  // Layout
-
-  const style = document.createElement("style");
-  style.textContent = CSS;
-  document.head.appendChild(style);
-
-  const root = document.createElement("div");
-  root.id = "ops-admin";
-  root.innerHTML = `
-    <aside>
-      <div class="brand">Foyer</div>
-      <div class="sub">ADMIN \u00B7 OPERATIONS</div>
-      <nav id="ops-nav"></nav>
-      <div class="out"><button class="btn" id="ops-logout">Log out</button></div>
-    </aside>
-    <main id="ops-main"></main>
-    <div class="toast" id="ops-toast"></div>`;
-  document.body.appendChild(root);
-
-  const main = root.querySelector("#ops-main");
-  let active = null;
+  const OpsAdmin = {
+    pages: [],
+    actions: {},
+    get me() { return me; },
+    set me(v) { me = v; },
+    register(page) {
+      OpsAdmin.pages.push(page);
+      Object.assign(OpsAdmin.actions, page.actions || {});
+    },
+    api, esc, fmtTime, fmtDate, money, can, activityTable,
+    toast(msg) { toast(msg); },
+  };
+  window.OpsAdmin = OpsAdmin;
 
   function toast(msg) {
-    const t = root.querySelector("#ops-toast");
+    let t = root.querySelector("#ops-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "ops-toast";
+      t.className = "toast";
+      root.appendChild(t);
+    }
     t.textContent = msg;
     t.style.display = "block";
     clearTimeout(t._h);
     t._h = setTimeout(() => (t.style.display = "none"), 2600);
   }
 
+  function showLogin(note) {
+    root.classList.add("center");
+    root.innerHTML = `<div class="login"><div class="brand">Foyer</div><div class="sub">ADMIN \u00B7 OPERATIONS</div>
+      <h3>Sign in</h3>${note ? `<p class="note">${esc(note)}</p>` : ""}
+      <form id="ops-login">
+        <div class="field"><label>Email</label><input name="email" type="email" autocomplete="username"></div>
+        <div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password"></div>
+        <p class="err" hidden></p>
+        <button class="btn pri" type="submit">Sign in</button>
+      </form></div>`;
+  }
+
+  function showShell() {
+    root.classList.remove("center");
+    root.innerHTML = `<aside>
+        <div class="brand">Foyer</div>
+        <div class="sub">ADMIN \u00B7 OPERATIONS</div>
+        <nav id="ops-nav"></nav>
+        <div class="out"><button class="btn" id="ops-logout">Log out</button></div>
+      </aside>
+      <main id="ops-main"></main>
+      <div class="toast" id="ops-toast"></div>`;
+  }
+
   function renderNav() {
-    root.querySelector("#ops-nav").innerHTML = OpsAdmin.pages.map(p =>
+    const nav = root.querySelector("#ops-nav");
+    if (!nav) return;
+    nav.innerHTML = OpsAdmin.pages.map(p =>
       `<a data-key="${p.key}" class="${p === active ? "on" : ""}">${p.label}</a>`).join("");
   }
 
   async function render() {
     renderNav();
-    if (!active) return;
+    const main = root.querySelector("#ops-main");
+    if (!main || !active) return;
     try {
-      if (!OpsAdmin.me) OpsAdmin.me = await api("/me");
       const html = await active.render();
       main.innerHTML = `<div class="crumb">Admin / ${active.title}</div><h1>${active.title}</h1>${html}`;
     } catch (err) {
-      OpsAdmin.me = null;
-      main.innerHTML = `<div class="card"><h3>The admin console is not available</h3><p>${esc(err.message)}</p>
-        <p>Log in with an admin account at <a href="/">the Foyer site</a>, then reload this page.</p></div>`;
+      if (err.status === 401) return start();
+      main.innerHTML = `<div class="card"><h3>This page could not load</h3><p>${esc(err.message)}</p></div>`;
     }
   }
 
-  // Loads each page file in order. Each file calls OpsAdmin.register() when it runs.
   function loadPage(name) {
     return new Promise((resolve, reject) => {
       const s = document.createElement("script");
@@ -156,25 +186,62 @@
     });
   }
 
-  (async function start() {
+  // Checks the session first. Shows sign-in unless the user is an admin.
+  async function start() {
     try {
-      for (const f of PAGE_FILES) await loadPage(f);
+      me = await request("/api/ops/me");
+      OpsAdmin.me = me;
     } catch (err) {
-      main.innerHTML = `<div class="card">${esc(err.message)}</div>`;
-      return;
+      me = null;
+      OpsAdmin.me = null;
+      if (err.status === 401) return showLogin("Sign in with an admin account to open the admin console.");
+      if (err.status === 403) return showLogin("This account is not an admin. Sign in with an admin account.");
+      return showLogin(err.message);
     }
-    active = OpsAdmin.pages[0];
-    render();
-  })();
 
-  root.querySelector("#ops-nav").addEventListener("click", e => {
-    const a = e.target.closest("[data-key]");
-    if (!a) return;
-    active = OpsAdmin.pages.find(p => p.key === a.dataset.key);
+    if (!pagesLoaded) {
+      try {
+        for (const f of PAGE_FILES) await loadPage(f);
+        pagesLoaded = true;
+      } catch (err) {
+        showShell();
+        root.querySelector("#ops-main").innerHTML = `<div class="card">${esc(err.message)}</div>`;
+        return;
+      }
+    }
+
+    showShell();
+    if (!active) active = OpsAdmin.pages[0];
     render();
+  }
+
+  root.addEventListener("submit", async e => {
+    if (e.target.id !== "ops-login") return;
+    e.preventDefault();
+    const form = e.target;
+    const err = form.querySelector(".err");
+    err.hidden = true;
+    try {
+      await request("/api/auth/login", { email: form.email.value.trim(), password: form.password.value });
+      await start();
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.hidden = false;
+    }
   });
 
-  main.addEventListener("click", async e => {
+  root.addEventListener("click", async e => {
+    const nav = e.target.closest("#ops-nav [data-key]");
+    if (nav) {
+      active = OpsAdmin.pages.find(p => p.key === nav.dataset.key) || active;
+      return render();
+    }
+
+    if (e.target.closest("#ops-logout")) {
+      try { await request("/api/auth/logout", {}, "POST"); } catch (_) {}
+      return start();
+    }
+
     const el = e.target.closest("[data-act]");
     if (!el || el.disabled) return;
     const fn = OpsAdmin.actions[el.dataset.act];
@@ -183,9 +250,10 @@
       toast(await fn(el));
       await render();
     } catch (err) {
+      if (err.status === 401) return start();
       toast(err.message);
     }
   });
 
-  root.querySelector("#ops-logout").addEventListener("click", () => { location.href = "/"; });
+  start();
 })();

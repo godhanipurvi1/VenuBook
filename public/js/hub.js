@@ -112,6 +112,13 @@ function renderSide(slug) {
   if (slug === 'checkin-staff') return renderCheckin();
   if (slug === 'organiser-staff') return renderOrganiserStaff();
   if (slug === 'sponsor') return renderSponsor();
+  if (slug === 'website-ops') {
+    setLayout(true);
+    const s = document.createElement('script');
+    s.src = '/sides/website-ops/main.js';
+    document.body.appendChild(s);
+    return;
+  }
 
   setLayout(false);
   const back = el('a', '< All sides', 'hub-back');

@@ -34,7 +34,7 @@ const FAQS = [
 ];
 
 const DEMO_USERS = [
-  { name: 'Aarav Shah', email: 'demo@foyer.test', phone: '+91 98765 43210', role: 'customer' },
+  { name: 'Aarav Shah', email: 'demo@foyer.test', phone: '+91 98765 43210', role: 'admin' },
   { name: 'Gate Staff', email: 'staff@foyer.test', phone: '', role: 'staff' },
 ];
 const DEMO_PASSWORD = 'password123';
